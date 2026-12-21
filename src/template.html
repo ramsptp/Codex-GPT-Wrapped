@@ -14,9 +14,9 @@
       <a class="brand" href="#intro"><span id="brand-year" class="year-stamp"></span> Codex &amp; GPT Wrapped</a>
       <fieldset class="source-picker" aria-label="Choose data source">
         <legend>Show</legend>
-        <button type="button" data-source="both" aria-pressed="true">Both</button>
-        <button type="button" data-source="codex" aria-pressed="false">Codex</button>
-        <button type="button" data-source="chatgpt" aria-pressed="false">ChatGPT</button>
+        <button type="button" data-source="both" aria-pressed="true">Both<svg class="source-arrow" aria-hidden="true" viewBox="0 0 48 46"><path pathLength="1" d="M44 43C29 38 18 22 8 5Q10 13 7 21M8 5Q17 6 26 12"/></svg></button>
+        <button type="button" data-source="codex" aria-pressed="false">Codex<svg class="source-arrow" aria-hidden="true" viewBox="0 0 48 46"><path pathLength="1" d="M44 43C29 38 18 22 8 5Q10 13 7 21M8 5Q17 6 26 12"/></svg></button>
+        <button type="button" data-source="chatgpt" aria-pressed="false">ChatGPT<svg class="source-arrow" aria-hidden="true" viewBox="0 0 48 46"><path pathLength="1" d="M44 43C29 38 18 22 8 5Q10 13 7 21M8 5Q17 6 26 12"/></svg></button>
       </fieldset>
       <fieldset id="theme-picker" class="theme-picker" aria-label="Choose visual theme"><legend>Style</legend></fieldset>
     </div>
@@ -263,6 +263,7 @@
             <input id="share-photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
             <button id="remove-photo" class="secondary-button" type="button" hidden>Remove photo</button>
             <p class="note">Your name and photo are kept in this open page only. The card omits project names, conversation titles, and messages.</p>
+            <label class="footer-toggle"><input type="checkbox" id="hide-footer"> Hide footer</label>
             <button id="download-card" class="button" type="button" disabled>Download PNG</button>
             <p id="card-status" class="note" role="status" aria-live="polite"></p>
           </div>

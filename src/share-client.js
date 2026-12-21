@@ -172,7 +172,7 @@ function drawPhoto(ctx, image, x, y, size, theme) {
   ctx.stroke();
 }
 
-function drawCard(ctx, model, theme, id, badge, name, avatar) {
+function drawCard(ctx, model, theme, id, badge, name, avatar, hideFooter = false) {
   ctx.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
@@ -211,10 +211,11 @@ function drawCard(ctx, model, theme, id, badge, name, avatar) {
   const gridY = 778;
   const gap = 12;
   const cellW = (width - gap * 2) / 3;
-  const cellH = 171;
+  const cellH = hideFooter ? 222 : 171;
   model.metrics.forEach((metric, i) => {
     const cx = x + (i % 3) * (cellW + gap);
     const cy = gridY + Math.floor(i / 3) * (cellH + gap);
+    const textY = cy + (cellH - 171) / 2;
     const highlighted = id === 'zine' && (i === 1 || i === 4);
     ctx.fillStyle = highlighted ? theme.soft : theme.panel;
     ctx.fillRect(cx, cy, cellW, cellH);
@@ -222,16 +223,17 @@ function drawCard(ctx, model, theme, id, badge, name, avatar) {
     ctx.lineWidth = id === 'zine' ? 2.5 : 1.3;
     ctx.strokeRect(cx, cy, cellW, cellH);
     ctx.fillStyle = theme.muted;
-    ctx.fillText(fit(ctx, metric.label.toUpperCase(), cellW - 28, theme.mono, 17, 12, 600), cx + 14, cy + 29);
+    ctx.fillText(fit(ctx, metric.label.toUpperCase(), cellW - 28, theme.mono, 17, 12, 600), cx + 14, textY + 29);
     ctx.fillStyle = theme.primary;
     const multi = metric.values.length > 1;
     metric.values.forEach((value, j) => {
       const family = multi ? theme.mono : theme.display;
       const size = multi ? 29 : 48;
       const available = cellW - 28;
-      ctx.fillText(fit(ctx, value, available, family, size, 17, 700), cx + 14, cy + (multi ? 76 + j * 43 : 105));
+      ctx.fillText(fit(ctx, value, available, family, size, 17, 700), cx + 14, textY + (multi ? 76 + j * 43 : 105));
     });
   });
+  if (hideFooter) return;
   line(ctx, x, 1162, x + width, 1162, theme.primary, 2);
   const command = 'npx wrappedcodex';
   font(ctx, theme.mono, 23, 600);
@@ -271,7 +273,7 @@ async function refreshCard() {
     if (request !== cardRequest) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas unavailable.');
-    drawCard(ctx, model, theme, id, badge, byId('share-name').value.trim(), photo);
+    drawCard(ctx, model, theme, id, badge, byId('share-name').value.trim(), photo, byId('hide-footer').checked);
     canvas.setAttribute('aria-label', model.title + ', ' + model.personality.name);
     button.disabled = false;
   } catch {
@@ -338,6 +340,7 @@ async function choosePhoto(file) {
 }
 
 function initShareCard() {
+  byId('hide-footer').addEventListener('change', () => { void refreshCard(); });
   byId('share-name').addEventListener('input', () => { void refreshCard(); });
   byId('share-photo').addEventListener('change', event => { void choosePhoto(event.target.files?.[0]); });
   byId('remove-photo').addEventListener('click', () => {

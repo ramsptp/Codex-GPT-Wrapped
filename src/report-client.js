@@ -526,6 +526,7 @@ function initStoryNavigation() {
   let queued = false;
   function update() {
     queued = false;
+    document.body.dataset.atTop = String((window.scrollY ?? 0) < 4);
     pages = [...document.querySelectorAll('main .chapter')].filter(page => page.id && !page.closest('[hidden]'));
     if (!pages.length) return;
     const target = window.innerHeight * .48;

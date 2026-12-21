@@ -315,6 +315,14 @@ test('report controls redraw the preview and request a local PNG download', asyn
   theme.handlers.click();
   await settle();
   assert.equal(doc.body.dataset.theme, 'phosphor');
+  const footer = nodes.get('hide-footer');
+  assert.ok(painted.includes('npx wrappedcodex'));
+  painted.length = 0;
+  footer.checked = true;
+  footer.handlers.change();
+  await settle();
+  assert.ok(painted.length > 0);
+  assert.doesNotMatch(painted.join(' '), /github\.com|npx wrappedcodex/);
   const name = nodes.get('share-name');
   name.value = 'Sample name';
   name.handlers.input();
