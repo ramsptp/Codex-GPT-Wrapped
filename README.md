@@ -28,7 +28,7 @@ npm test
 node bin/cli.js --help
 ```
 
-The current CLI supports help and version. The Codex reader handles raw and zstd-compressed rollouts, plus optional read-only SQLite activity aggregates. ChatGPT parsing, statistics and report generation are upcoming.
+The current CLI supports help and version. The Codex reader handles raw and zstd-compressed rollouts, plus optional read-only SQLite activity aggregates. The ChatGPT reader accepts conversation JSON, split exports and ZIP or ZIP64 archives, and follows the selected branch while estimating tokens from text length. Statistics and report generation are upcoming.
 
 ## Privacy
 
