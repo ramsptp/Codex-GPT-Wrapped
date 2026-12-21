@@ -1,5 +1,5 @@
 import { readLines } from './lines.js';
-import { countWords, emptyWords, addWords } from '../words.js';
+import { countWords, countAssistantWords, emptyWords, addWords } from '../words.js';
 
 const TOKEN_FIELDS = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens',
   'output_tokens', 'reasoning_output_tokens', 'total_tokens'];
@@ -50,7 +50,7 @@ function localDay(timestamp) {
 function newDay() {
   return {
     prompts: 0, replies: 0, responses: 0, interruptions: 0, turns: 0, workMs: 0,
-    words: emptyWords(), hours: Array(24).fill(0), tools: Object.create(null),
+    longestTurnMs: 0, words: emptyWords(), hours: Array(24).fill(0), tools: Object.create(null),
     activities: Object.create(null), models: Object.create(null), efforts: Object.create(null),
     tokens: usage(), timestamps: [],
   };
@@ -133,6 +133,10 @@ export async function readCodexSession(file, { words = true, maxLineBytes } = {}
       } else if (p.role === 'assistant') {
         day().replies++;
         day().timestamps.push(timestamp);
+        if (words && Array.isArray(p.content)) {
+          const text = p.content.filter(part => typeof part?.text === 'string').map(part => part.text).join(' ');
+          addWords(day().words, countAssistantWords(text));
+        }
       }
     } else if (record.type === 'response_item' && ['custom_tool_call', 'function_call'].includes(p.type)) {
       if (p.call_id && calls.has(p.call_id)) continue;
@@ -144,6 +148,7 @@ export async function readCodexSession(file, { words = true, maxLineBytes } = {}
         if (p.turn_id) turns.add(p.turn_id);
         day().turns++;
         day().workMs += number(p.duration_ms);
+        day().longestTurnMs = Math.max(day().longestTurnMs, number(p.duration_ms));
       }
       if (p.type === 'item_completed' && ACTIVITIES.has(p.item?.type)) {
         if (p.item.id && items.has(p.item.id)) continue;

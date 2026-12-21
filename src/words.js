@@ -13,7 +13,7 @@ const PATTERNS = {
   stillBroken: /\b(?:still (?:not|doesn['’]?t|does not|isn['’]?t|is not|broken|failing|fails|wrong|the same|happening|there)|(?:doesn['’]?t|does not|didn['’]?t|did not|isn['’]?t|is not) work(?:ing)?|not working|broken again|same (?:error|issue|problem))\b/gi,
 };
 
-// Whole prompts that just wave Claude on.
+// Whole prompts that just wave the assistant on.
 const GO_ON = new Set([
   'continue', 'go on', 'go ahead', 'keep going', 'carry on', 'proceed', 'go', 'next', 'resume',
   'yes', 'y', 'yep', 'yup', 'yeah', 'ya', 'ok', 'okay', 'k', 'kk', 'sure', 'do it', 'yes do it', 'ok do it',
@@ -30,11 +30,11 @@ const GO_ON = new Set([
  * @property {number} [stillBroken]  "still not working", "doesn't work", …
  * @property {number} [goOn]         prompts that were just "continue", "yes", "go on", …
  * @property {number} [yells]        prompts typed mostly in CAPITALS
- * @property {number} [claudeWords]  words Claude wrote back
- * @property {number} [absolutelyRight] Claude replies with "You're absolutely right"
+ * @property {number} [assistantWords] words the assistant wrote back
+ * @property {number} [absolutelyRight] assistant replies with "You're absolutely right"
  */
 
-const KEYS = ['please', 'thanks', 'sorry', 'total', 'swears', 'stillBroken', 'goOn', 'yells', 'claudeWords', 'absolutelyRight'];
+const KEYS = ['please', 'thanks', 'sorry', 'total', 'swears', 'stillBroken', 'goOn', 'yells', 'assistantWords', 'absolutelyRight'];
 
 /** @returns {WordCounts} */
 export function emptyWords() {
@@ -62,14 +62,14 @@ export function countWords(text) {
 }
 
 /**
- * Count what Claude wrote in one text block of a reply: all words, and
+ * Count what the assistant wrote in one reply: all words, and
  * whether it said "You're absolutely right". Numbers only.
  * @param {string} text
  */
-export function countClaude(text) {
+export function countAssistantWords(text) {
   const own = ownWords(text);
   return {
-    claudeWords: countAll(own),
+    assistantWords: countAll(own),
     absolutelyRight: /\byou(?:['’]re| are) absolutely right\b/i.test(own) ? 1 : 0,
   };
 }
