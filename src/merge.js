@@ -62,6 +62,7 @@ export function emptyDay() {
     turns: 0, activeMs: 0, workMs: 0, longestTurnMs: 0, measuredTokens: 0, estimatedInputTokens: 0,
     estimatedOutputTokens: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0,
     cacheWriteTokens: 0, reasoningTokens: 0, words: emptyWords(),
+    apiCostUsd: 0, apiCacheSavedUsd: 0, apiPricedTokens: 0, rateLimitSamples: 0, limitHits: {},
     hours: Array(24).fill(0), tools: {}, activities: {}, models: {}, efforts: {},
   };
 }
@@ -88,6 +89,9 @@ export function addDay(target, day) {
 
 function normalizeDay(day) {
   const result = addDay(emptyDay(), day);
+  for (const [id, minutes] of Object.entries(day.limitHits ?? {})) {
+    if (/^[0-9a-f]{64}$/.test(id) && Number.isFinite(minutes) && minutes > 0) result.limitHits[id] = minutes;
+  }
   if (day.tokens) {
     result.measuredTokens = day.tokens.total_tokens ?? 0;
     result.inputTokens = day.tokens.input_tokens ?? 0;

@@ -20,7 +20,7 @@ function cleanDay(raw) {
       for (const k of Object.keys(value)) day.words[k] = finite(raw?.words?.[k]);
     } else {
       for (const [label, n] of Object.entries(raw?.[key] ?? {})) {
-        if (LABEL.test(label) && !Object.hasOwn(Object.prototype, label)) day[key][label] = finite(n);
+        if ((key === 'limitHits' ? HASH.test(label) : LABEL.test(label)) && !Object.hasOwn(Object.prototype, label)) day[key][label] = finite(n);
       }
     }
   }

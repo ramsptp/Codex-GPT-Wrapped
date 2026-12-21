@@ -8,7 +8,7 @@ function reducedMotion() {
 }
 
 function countParts(text) {
-  const match = /^(\d[\d,]*)(\.\d+)?(.*)$/.exec(text);
+  const match = /^(\d[\d,]*)(\.\d+)?(.*)$/.exec(text.replace(/^\$/, ''));
   if (!match) return null;
   const target = Number((match[1] + (match[2] ?? '')).replaceAll(',', ''));
   if (!Number.isFinite(target)) return null;
@@ -22,7 +22,7 @@ function rollNumber(node) {
   const format = value => {
     const displayed = parts.decimals ? value.toFixed(parts.decimals) :
       parts.commas ? Math.round(value).toLocaleString('en-US') : String(Math.round(value));
-    return displayed + parts.suffix;
+    return (final.startsWith('$') ? '$' : '') + displayed + parts.suffix;
   };
   let start = null;
   node.textContent = format(0);
@@ -45,17 +45,19 @@ function refreshMotion() {
   if (typeof window === 'undefined' || typeof window.IntersectionObserver !== 'function' || reducedMotion()) return;
   revealObserver?.disconnect();
   effectObserver?.disconnect();
-  revealObserver = new window.IntersectionObserver((entries, observer) => {
+  revealObserver = new window.IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('in');
-      observer.unobserve(entry.target);
+      entry.target.classList.toggle('in', entry.isIntersecting);
     }
-  }, { threshold: .08, rootMargin: '0px 0px -5% 0px' });
+  }, { rootMargin: '-6% 0px -10% 0px' });
   effectObserver = new window.IntersectionObserver((entries, observer) => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
       const target = entry.target;
+      if (target.id === 'chai' || target.id === 'footprint') {
+        target.classList.toggle('grown', entry.intersectionRatio >= .22);
+        continue;
+      }
+      if (!entry.isIntersecting) continue;
       if (target.dataset.countTo != null) {
         if (!target.classList.contains('counted')) {
           target.classList.add('counted');
@@ -76,12 +78,12 @@ function refreshMotion() {
     }
     for (const [index, item] of items.entries()) {
       if (item.closest('[hidden]')) continue;
-      if (!item.classList.contains('reveal')) item.classList.add('reveal', 'delay-' + Math.min(index, 3));
-      if (!item.classList.contains('in')) revealObserver.observe(item);
+      if (!item.classList.contains('reveal')) item.classList.add('reveal', 'delay-' + Math.min(index, 5));
+      revealObserver.observe(item);
     }
   }
-  for (const item of document.querySelectorAll('[data-count-to], .chart, .rank-list, #footprint')) {
-    if (item.closest('[hidden]') || item.classList.contains('counted') || item.classList.contains('grown')) continue;
+  for (const item of document.querySelectorAll('[data-count-to], .chart, .rank-list, #footprint, #chai, #limits')) {
+    if (item.closest('[hidden]') || item.classList.contains('counted') || (item.classList.contains('grown') && !['chai', 'footprint'].includes(item.id))) continue;
     effectObserver.observe(item);
   }
   document.documentElement.classList.add('motion-enabled');

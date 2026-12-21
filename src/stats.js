@@ -1,11 +1,37 @@
 import { addDay, dayKey, emptyDay } from './merge.js';
 import { pickPersonality } from './personality.js';
 import { estimateFootprint, FOOTPRINT_SOURCES } from './footprint.js';
+import { PRICE_CHECKED, PRICE_URL, CHAI } from './prices.js';
 
 const DAY_MS = 86400000;
 const sum = values => values.reduce((a, b) => a + b, 0);
 const fraction = (n, d) => d ? n / d : 0;
 const nextDay = date => new Date(Date.parse(date + 'T00:00:00Z') + DAY_MS).toISOString().slice(0, 10);
+const HOLIDAYS = {
+  '01-01': "New Year's Day", '02-14': "Valentine's Day",
+  '10-31': 'Halloween',
+  '12-25': 'Christmas Day', '12-31': "New Year's Eve",
+};
+
+function longestBreak(dates) {
+  let longest = { days: 0, from: null, to: null };
+  for (let i = 1; i < dates.length; i++) {
+    const days = Math.round((Date.parse(dates[i]) - Date.parse(dates[i - 1])) / DAY_MS) - 1;
+    if (days > longest.days) longest = { days, from: dates[i - 1], to: dates[i] };
+  }
+  return longest;
+}
+
+function emptyCost() {
+  return { usd: 0, pricedTokens: 0, totalTokens: 0, cacheSavedUsd: 0 };
+}
+
+function collectCost(target, day, estimated) {
+  target.usd += day.apiCostUsd ?? 0;
+  target.pricedTokens += day.apiPricedTokens ?? 0;
+  target.cacheSavedUsd += day.apiCacheSavedUsd ?? 0;
+  target.totalTokens += estimated ? day.estimatedInputTokens + day.estimatedOutputTokens : day.measuredTokens;
+}
 
 export function longestStreak(dates) {
   let longest = 0;
@@ -76,11 +102,23 @@ function statsFor(merged, opts, source) {
   const first = { codex: null, chatgpt: null };
   const usageDays = { codex: new Set(), chatgpt: new Set() };
   const tokenSources = Object.create(null);
+  const costs = { codex: emptyCost(), chatgpt: emptyCost(), review: emptyCost() };
+  const limitWindows = new Map();
+  let limitSamples = 0;
   let longestSession = null;
 
   for (const s of merged.sessions) {
     if (source !== 'both' && s.source !== source) continue;
     const human = s.kind === 'session' || s.kind === 'conversation';
+    if (s.kind === 'session' && s.source === 'codex') {
+      for (const [date, day] of Object.entries(s.days)) {
+        if (within(date)) limitSamples += day.rateLimitSamples ?? 0;
+        for (const [id, minutes] of Object.entries(day.limitHits ?? {})) {
+          const old = limitWindows.get(id);
+          if (!old || date < old.date) limitWindows.set(id, { date, minutes });
+        }
+      }
+    }
     if (human && s.startedDate && (!first[s.source] || s.startedDate < first[s.source])) first[s.source] = s.startedDate;
     const selected = Object.entries(s.days).filter(([date]) => within(date));
     if (!selected.length) continue;
@@ -89,6 +127,7 @@ function statsFor(merged, opts, source) {
       for (const [, day] of selected) {
         totals.internalReviewTokens += day.measuredTokens;
         totals.internalReviewWorkMs += day.workMs;
+        collectCost(costs.review, day, false);
       }
       continue;
     }
@@ -100,6 +139,7 @@ function statsFor(merged, opts, source) {
     const subtotal = emptyDay();
     for (const [date, day] of selected) {
       addDay(subtotal, day);
+      collectCost(costs[s.source], day, s.source === 'chatgpt');
       addDay(days[date] ??= emptyDay(), day);
       if (human && (day.prompts || day.replies || day.activeMs || day.turns)) usageDays[s.source].add(date);
       for (const [model, count] of Object.entries(day.models)) increment(models[s.source], model, count);
@@ -140,6 +180,12 @@ function statsFor(merged, opts, source) {
   const projectList = nameProjects(projects, merged.projectNames, hideProjects);
   const modelNames = new Set([...Object.keys(models.codex), ...Object.keys(models.chatgpt)].filter(name => name !== 'unknown'));
   const bothDays = [...usageDays.codex].filter(date => usageDays.chatgpt.has(date)).length;
+  const limitCounts = Object.create(null);
+  for (const { date, minutes } of limitWindows.values()) if (within(date)) increment(limitCounts, minutes);
+  const holidays = activeDates.filter(date => HOLIDAYS[date.slice(5)])
+    .map(date => ({ date, name: HOLIDAYS[date.slice(5)], messages: activity[date] }));
+  const estimatedBill = costs.codex.usd + costs.chatgpt.usd;
+  const rupees = estimatedBill * CHAI.inrPerUsd;
   const stats = {
     range: { since, until }, source, first,
     firstDate: activeDates[0] ?? null, lastDate: activeDates.at(-1) ?? null,
@@ -165,6 +211,15 @@ function statsFor(merged, opts, source) {
     },
     modelCount: modelNames.size, clients: rank(clients, top), efforts: rank(totals.efforts, top), activities: totals.activities,
     bothDays, sourceDays: { codex: usageDays.codex.size, chatgpt: usageDays.chatgpt.size },
+    costs: { ...costs, usd: estimatedBill, rupees, chaiCups: Math.round(rupees / CHAI.priceInr),
+      biryanis: Math.round(rupees / 150), movieTickets: Math.round(rupees / 200),
+      checked: PRICE_CHECKED, pricingUrl: PRICE_URL, chai: CHAI },
+    limits: { samples: limitSamples, exhaustedWindows: sum(Object.values(limitCounts)),
+      byDuration: Object.entries(limitCounts).map(([minutes, count]) => ({ minutes: Number(minutes), count }))
+        .sort((a, b) => a.minutes - b.minutes) },
+    fun: { movies: Math.floor(totals.activeMs / 7200000), longestBreak: longestBreak(activeDates), holidays,
+      shellCalls: toolCounts.Shell ?? 0,
+      novelsTyped: words ? totals.words.total / 80000 : null },
     footprint: estimateFootprint(totals.responses), footprintSources: FOOTPRINT_SOURCES,
     coverage: merged.coverage,
   };

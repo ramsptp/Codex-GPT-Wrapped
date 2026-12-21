@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { emptyWords, addWords, countWords, countAssistantWords } from '../words.js';
+import { addPrice } from '../prices.js';
 import { readJsonArray } from './json-array.js';
 import { zipEntries, streamZipEntry } from './zip.js';
 
@@ -100,6 +101,7 @@ export function summarizeConversation(conversation, { words = true } = {}) {
   const id = createHash('sha256').update(String(rawId)).digest('hex');
   const result = { id, startedAt: timestamp(conversation.create_time), updatedAt: timestamp(conversation.update_time),
     days: Object.create(null), tokenSource: 'estimated' };
+  let pendingInputs = [];
   for (const node of nodes) {
     const message = node.message;
     const role = roleOf(message);
@@ -119,6 +121,7 @@ export function summarizeConversation(conversation, { words = true } = {}) {
       day.prompts++;
       day.hours[new Date(ms).getHours()]++;
       day.estimatedInputTokens += estimate;
+      pendingInputs.push({ date, estimate });
       day.edits += alternatives;
       if (words) addWords(day.words, countWords(content.text));
     } else {
@@ -129,6 +132,9 @@ export function summarizeConversation(conversation, { words = true } = {}) {
       if (words) addWords(day.words, countAssistantWords(content.text));
       const model = modelLabel(message.metadata?.model_slug ?? message.metadata?.default_model_slug);
       day.models[model] = (day.models[model] ?? 0) + estimate;
+      for (const prompt of pendingInputs) addPrice(result.days[prompt.date], model, { input_tokens: prompt.estimate }, { allowLong: false });
+      pendingInputs = [];
+      addPrice(day, model, { output_tokens: estimate }, { allowLong: false });
     }
     day.activities.images += content.images;
     day.activities.voice += content.voice ? 1 : 0;
