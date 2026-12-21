@@ -116,8 +116,8 @@ export async function main(args, { stdout = console.log, stderr = console.error,
   try {
     const archive = options['no-archive'] ? null : readArchive(archivePath);
     [codex, chatgpt] = await Promise.all([
-      loadCodex({ dir: options['codex-dir'] ?? options.dir, words, onFile: progress?.file }),
-      loadChatGPT(chatgptPath, { words, onChat: progress?.chat }),
+      loadCodex({ dir: options['codex-dir'] ?? options.dir, words }),
+      loadChatGPT(chatgptPath, { words }),
     ]);
     merged = mergeSources(codex, chatgpt, archive, { words });
   } finally {
@@ -164,7 +164,7 @@ export async function main(args, { stdout = console.log, stderr = console.error,
     return 1;
   }
   stdout('  Report saved to ' + output);
-  if (!chatgptPath) stderr('\n  Add ChatGPT via Settings > Data controls > Export data.\n  Run npx wrappedgpt --chatgpt "path/to/export.zip"');
+  if (!chatgptPath) stderr('\n  Optional: To include ChatGPT, go to ChatGPT > Settings > Data controls > Export data.\n  Then run npx wrappedgpt --chatgpt "path/to/export.zip"');
   if (!options['no-open']) openInBrowser(output);
   return 0;
 }

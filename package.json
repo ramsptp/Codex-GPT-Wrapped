@@ -1,6 +1,6 @@
 {
   "name": "wrappedgpt",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A local year in review for Codex and ChatGPT.",
   "type": "module",
   "bin": { "wrappedgpt": "bin/cli.js" },

@@ -149,19 +149,17 @@ test('terminal rankings honor privacy flags and distinguish measured and estimat
   assert.match(formatSummary(stats, true), /\x1b\[/);
 });
 
-test('progress starts immediately, updates counts and clears the line when stopped', async t => {
+test('spinner starts immediately, rotates without text and clears the line when stopped', async t => {
   const { startProgress } = await import('../src/summary.js');
   t.mock.timers.enable({ apis: ['setInterval'] });
   const output = [];
   const progress = startProgress({ columns: 80, write: text => output.push(text) });
-  assert.match(output[0], /Reading history/);
-  progress.file();
-  progress.chat();
-  t.mock.timers.tick(100);
-  assert.match(output.at(-1), /1 Codex file.*1 chat/);
+  assert.deepEqual(output, ['\r|']);
+  t.mock.timers.tick(400);
+  assert.deepEqual(output, ['\r|', '\r/', '\r-', '\r\\', '\r|']);
   progress.stop();
   const length = output.length;
   t.mock.timers.tick(500);
   assert.equal(output.length, length);
-  assert.equal(output.at(-1), '\r\x1b[2K');
+  assert.equal(output.at(-1), '\r \r');
 });
