@@ -270,6 +270,8 @@ function render(source) {
   }
   set('personality-name', s.personality.name);
   set('personality-reason', s.personality.reason);
+  currentStats = s;
+  void refreshCard();
 
   const c = s.coverage;
   const coverage = [];
@@ -285,6 +287,8 @@ function render(source) {
 }
 
 for (const button of document.querySelectorAll('[data-source]')) button.addEventListener('click', () => render(button.dataset.source));
+initThemePicker();
+initShareCard();
 const hasCodex = REPORT.totals.sessions || REPORT.totals.agents || REPORT.totals.internalReviews;
 const hasChatGPT = REPORT.totals.conversations;
 render(hasCodex && !hasChatGPT ? 'codex' : hasChatGPT && !hasCodex ? 'chatgpt' : 'both');

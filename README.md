@@ -28,11 +28,14 @@ npm test
 node bin/cli.js --help
 ```
 
-The current CLI produces a terminal summary and standalone interactive HTML report, with an aggregate JSON option. The Codex reader handles raw and zstd-compressed rollouts, plus optional read-only SQLite activity aggregates. The ChatGPT reader accepts conversation JSON, split exports and ZIP or ZIP64 archives, and follows the selected branch while estimating tokens from text length. The final visual themes and PNG share card are upcoming.
+The CLI produces a terminal summary and standalone interactive HTML report, with an aggregate JSON option. The Codex reader handles raw and zstd-compressed rollouts, plus optional read-only SQLite activity aggregates. The ChatGPT reader accepts conversation JSON, split exports and ZIP or ZIP64 archives, and follows the selected branch while estimating tokens from text length.
+
+The report includes seven selectable styles (Archive, Blueprint, After Hours, Colorblock, Phosphor, Obsidian Press and Botanical Ledger), ten illustrated personality badges and a downloadable 1080 x 1350 PNG share card. Optional name and photo fields stay in the open report page. All fonts and artwork are embedded locally.
 
 ```sh
 node bin/cli.js --year 2026 --chatgpt /path/to/export.zip
 node bin/cli.js --out wrapped.html --no-open
+node bin/cli.js --style phosphor
 node bin/cli.js --json --hide-projects --no-archive --no-words
 node bin/cli.js save
 ```

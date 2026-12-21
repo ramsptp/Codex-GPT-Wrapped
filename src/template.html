@@ -4,28 +4,35 @@
   <meta charset="utf-8">
   <!-- CSP -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>Codex &amp; GPT Wrapped</title>
   <style>/* CSS */</style>
 </head>
-<body>
+<body data-theme="archive">
   <header class="toolbar">
-    <a class="brand" href="#intro">Wrapped <span id="brand-year"></span></a>
-    <fieldset class="source-picker" aria-label="Choose data source">
-      <legend>Show</legend>
-      <button type="button" data-source="both" aria-pressed="true">Both</button>
-      <button type="button" data-source="codex" aria-pressed="false">Codex</button>
-      <button type="button" data-source="chatgpt" aria-pressed="false">ChatGPT</button>
-    </fieldset>
+    <div class="toolbar-inner">
+      <a class="brand" href="#intro"><span id="brand-year" class="year-stamp"></span> Codex &amp; GPT Wrapped</a>
+      <fieldset class="source-picker" aria-label="Choose data source">
+        <legend>Show</legend>
+        <button type="button" data-source="both" aria-pressed="true">Both</button>
+        <button type="button" data-source="codex" aria-pressed="false">Codex</button>
+        <button type="button" data-source="chatgpt" aria-pressed="false">ChatGPT</button>
+      </fieldset>
+      <fieldset id="theme-picker" class="theme-picker" aria-label="Choose visual theme"><legend>Style</legend></fieldset>
+    </div>
   </header>
   <main id="report">
     <section id="intro" class="chapter hero">
-      <p class="eyebrow">Your year with AI</p>
-      <h1 id="title">Codex &amp; GPT Wrapped</h1>
-      <p id="range" class="lead"></p>
-      <p id="intro-copy"></p>
-      <a id="explore-link" class="button" href="#glance">Explore your year <span aria-hidden="true">&darr;</span></a>
-      <p class="privacy">Generated locally from your history. This page loads no external resources.</p>
+      <div class="hero-story">
+        <p id="range" class="eyebrow date-stamp"></p>
+        <h1 id="title">Codex &amp; GPT Wrapped</h1>
+        <p id="intro-copy" class="lead"></p>
+        <a id="explore-link" class="button" href="#glance">Explore your year</a>
+      </div>
+      <aside class="hero-note">
+        <p class="eyebrow"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Local privacy</p>
+        <p>Generated on your machine by <code>npx wrappedcodex</code>. This page loads no external resources.</p>
+      </aside>
     </section>
     <div id="empty" class="chapter" hidden>
       <h2>No activity for this selection</h2>
@@ -116,9 +123,29 @@
           <ul id="footprint-sources"></ul>
         </details>
       </section>
-      <section id="personality" class="chapter personality accent">
-        <div class="badge-placeholder" aria-hidden="true">W</div>
+      <section id="personality" class="chapter personality">
+        <div class="badge-frame"><img id="personality-badge" width="210" height="210" alt=""></div>
         <div><p class="eyebrow">Your AI personality</p><h2 id="personality-name"></h2><p id="personality-reason" class="lead"></p></div>
+      </section>
+      <section id="share" class="chapter">
+        <h2>Share your year</h2>
+        <p class="note">A portrait-sized PNG created on your device, with six highlights from the selected source.</p>
+        <div class="share-layout">
+          <div class="share-preview">
+            <canvas id="share-canvas" width="1080" height="1350" aria-label="Share card preview">Your browser does not support the canvas preview.</canvas>
+          </div>
+          <div class="share-controls">
+            <h3>Make it yours</h3>
+            <label for="share-name">Name (optional)</label>
+            <input id="share-name" type="text" maxlength="60" autocomplete="off" placeholder="Your name">
+            <label for="share-photo">Photo (optional)</label>
+            <input id="share-photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <button id="remove-photo" class="secondary-button" type="button" hidden>Remove photo</button>
+            <p class="note">Your name and photo are kept in this open page only. The card omits project names, conversation titles, and messages.</p>
+            <button id="download-card" class="button" type="button" disabled>Download PNG</button>
+            <p id="card-status" class="note" role="status" aria-live="polite"></p>
+          </div>
+        </div>
       </section>
     </div>
     <section id="coverage" class="chapter">
