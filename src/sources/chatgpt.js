@@ -159,6 +159,7 @@ export async function loadChatGPT(inputPath, options = {}) {
         const summary = summarizeConversation(conversation, options);
         if (summary) pending.push(summary);
         else result.skippedConversations++;
+        options.onChat?.();
       }
     } catch {
       result.unreadable++;

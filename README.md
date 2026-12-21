@@ -3,6 +3,7 @@
 Turn your Codex sessions and ChatGPT conversations into a scrollable year in review and a shareable PNG.
 
 [![npm version](https://img.shields.io/npm/v/wrappedgpt.svg)](https://www.npmjs.com/package/wrappedgpt)
+[![Monthly npm downloads](https://img.shields.io/npm/dm/wrappedgpt.svg)](https://www.npmjs.com/package/wrappedgpt)
 [![Tests](https://github.com/ramsptp/Codex-GPT-Wrapped/actions/workflows/test.yml/badge.svg)](https://github.com/ramsptp/Codex-GPT-Wrapped/actions/workflows/test.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node.js 22.15 or newer](https://img.shields.io/badge/node-%E2%89%A522.15-43853d)
@@ -24,6 +25,8 @@ No global install required. Wrapped has zero runtime dependencies.
 *One fictional year in Terminal, Risograph Zine and Precision. Blueprint and Phosphor are also available.*
 
 ## Make your report
+
+The terminal shows elapsed time and scan counts as it reads your history. Use `--hide-projects` to anonymize project rankings before sharing your screen.
 
 Run the CLI to see a terminal summary and open a standalone HTML report for the current year. It looks for local Codex history and conversation JSON files in the working directory. Either source works on its own.
 

@@ -135,3 +135,33 @@ test('CLI emits aggregate-only JSON with both datasets and supports date and pri
   assert.equal(stats.totals.measuredTokens, 13);
   assert.equal(stats.words, null);
 });
+
+test('terminal rankings honor privacy flags and distinguish measured and estimated tokens', async () => {
+  const { formatSummary } = await import('../src/summary.js');
+  const merged = mergeSources({ sessions: [codex('human', { [dayKey(dec1)]: day(dec1) })] }, { conversations: [chat] });
+  const stats = computeStats(merged, { ...range, hideProjects: true, words: false });
+  const text = formatSummary(stats);
+  assert.match(text, /Project A/);
+  assert.match(text, /10 measured/);
+  assert.match(text, /70 estimated/);
+  assert.match(text, /December 2026/);
+  assert.doesNotMatch(text, /demo|SECRET|please|\x1b/);
+  assert.match(formatSummary(stats, true), /\x1b\[/);
+});
+
+test('progress starts immediately, updates counts and clears the line when stopped', async t => {
+  const { startProgress } = await import('../src/summary.js');
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const output = [];
+  const progress = startProgress({ columns: 80, write: text => output.push(text) });
+  assert.match(output[0], /Reading history/);
+  progress.file();
+  progress.chat();
+  t.mock.timers.tick(100);
+  assert.match(output.at(-1), /1 Codex file.*1 chat/);
+  progress.stop();
+  const length = output.length;
+  t.mock.timers.tick(500);
+  assert.equal(output.length, length);
+  assert.equal(output.at(-1), '\r\x1b[2K');
+});
