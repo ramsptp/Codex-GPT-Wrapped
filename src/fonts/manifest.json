@@ -1,0 +1,62 @@
+[
+  {
+    "weight": "400 700",
+    "file": "crimsonpro.woff2",
+    "family": "Crimson Pro",
+    "license": "crimsonpro-OFL.txt"
+  },
+  {
+    "weight": "400 700",
+    "file": "commissioner.woff2",
+    "family": "Commissioner",
+    "license": "commissioner-OFL.txt"
+  },
+  {
+    "weight": "400 700",
+    "file": "sourcecodepro.woff2",
+    "family": "Source Code Pro",
+    "license": "sourcecodepro-OFL.txt"
+  },
+  {
+    "weight": "400 700",
+    "file": "spacegrotesk.woff2",
+    "family": "Space Grotesk",
+    "license": "spacegrotesk-OFL.txt"
+  },
+  {
+    "weight": "400 800",
+    "file": "plusjakartasans.woff2",
+    "family": "Plus Jakarta Sans",
+    "license": "plusjakartasans-OFL.txt"
+  },
+  {
+    "weight": "400 800",
+    "file": "syne.woff2",
+    "family": "Syne",
+    "license": "syne-OFL.txt"
+  },
+  {
+    "weight": "400 700",
+    "file": "inter.woff2",
+    "family": "Inter",
+    "license": "inter-OFL.txt"
+  },
+  {
+    "weight": "400 700",
+    "file": "jetbrainsmono.woff2",
+    "family": "JetBrains Mono",
+    "license": "jetbrainsmono-OFL.txt"
+  },
+  {
+    "weight": "400 700",
+    "file": "cormorantgaramond.woff2",
+    "family": "Cormorant Garamond",
+    "license": "cormorantgaramond-OFL.txt"
+  },
+  {
+    "weight": "400 700",
+    "file": "fraunces.woff2",
+    "family": "Fraunces",
+    "license": "fraunces-OFL.txt"
+  }
+]

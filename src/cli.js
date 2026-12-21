@@ -6,7 +6,8 @@ import { readArchive, writeArchive, defaultArchivePath } from './archive.js';
 import { mergeSources } from './merge.js';
 import { computeStats } from './stats.js';
 import { formatSummary } from './summary.js';
-import { buildReport } from './report.js';
+import { buildReport, STYLES } from './report.js';
+import { normalizeStyle } from './themes.js';
 import { openInBrowser } from './open.js';
 
 const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -27,10 +28,11 @@ const HELP = [
   '  --json                print aggregate statistics as JSON',
   '  --out <file>          save the HTML report to this file',
   '  --no-open             save the report without opening a browser',
+  '  --style <name>        initial theme (' + STYLES.join(', ') + ')',
   '  -h, --help            show help',
   '  -v, --version         show version',
   '',
-  'The share card and visual themes are in development.',
+  'Includes a local PNG share card and seven visual themes.',
   'Independent project, unaffiliated with OpenAI.',
 ].join('\n');
 
@@ -82,6 +84,7 @@ export async function main(args, { stdout = console.log, stderr = console.error,
         'hide-projects': { type: 'boolean' }, 'no-words': { type: 'boolean' },
         json: { type: 'boolean' }, 'no-archive': { type: 'boolean' },
         out: { type: 'string' }, 'no-open': { type: 'boolean' },
+        style: { type: 'string' },
       },
     });
   } catch {
@@ -102,6 +105,9 @@ export async function main(args, { stdout = console.log, stderr = console.error,
   }
   const range = resolveRange(options);
   if (range.error) { stderr(range.error); return 1; }
+  let style;
+  try { style = normalizeStyle(options.style); }
+  catch (error) { stderr(error.message); return 1; }
   const words = !options['no-words'];
   const chatgptPath = command === 'save' ? null : options.chatgpt ?? discoverChatGPT();
   const archive = options['no-archive'] ? null : readArchive(archivePath);
@@ -148,7 +154,7 @@ export async function main(args, { stdout = console.log, stderr = console.error,
   }
   try {
     fs.mkdirSync(path.dirname(output), { recursive: true });
-    fs.writeFileSync(output, buildReport(stats));
+    fs.writeFileSync(output, buildReport(stats, { style }));
   } catch {
     stderr('Could not save the HTML report.');
     return 1;

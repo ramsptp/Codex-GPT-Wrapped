@@ -1,0 +1,44 @@
+{
+  "archive": {
+    "name": "Archive",
+    "paper": "#FEF9EF", "panel": "#F8F3E9", "surfaceAlt": "#F2EDE3", "ink": "#1D1C16", "muted": "#43474E",
+    "primary": "#022448", "onPrimary": "#FFFFFF", "accent": "#8B5000", "soft": "#FDAD59", "line": "#C4C6CF",
+    "display": "Crimson Pro", "body": "Commissioner", "mono": "Source Code Pro", "dark": false
+  },
+  "blueprint": {
+    "name": "Blueprint",
+    "paper": "#FAF8F2", "panel": "#FFFFFF", "surfaceAlt": "#EEF2FA", "ink": "#1A459C", "muted": "#2D5EC4",
+    "primary": "#1A459C", "onPrimary": "#FFFFFF", "accent": "#2D5EC4", "soft": "#D4DCF0", "line": "#1A459C",
+    "display": "Space Grotesk", "body": "Space Grotesk", "mono": "Source Code Pro", "dark": false
+  },
+  "afterhours": {
+    "name": "After Hours",
+    "paper": "#111317", "panel": "#1B1F26", "surfaceAlt": "#232832", "ink": "#F3EFEA", "muted": "#B8B2A6",
+    "primary": "#F4A261", "onPrimary": "#111317", "accent": "#F4A261", "soft": "#3B2B1E", "line": "#2E3440",
+    "display": "Plus Jakarta Sans", "body": "Plus Jakarta Sans", "mono": "Source Code Pro", "dark": true
+  },
+  "colorblock": {
+    "name": "Colorblock",
+    "paper": "#FFFDF9", "panel": "#FFFFFF", "surfaceAlt": "#F6D05C", "ink": "#18181B", "muted": "#3F3F46",
+    "primary": "#5E4AE3", "onPrimary": "#FFFFFF", "accent": "#E85D4A", "accentText": "#B23829", "soft": "#F6D05C", "line": "#18181B",
+    "display": "Syne", "body": "Inter", "mono": "Source Code Pro", "dark": false
+  },
+  "phosphor": {
+    "name": "Phosphor",
+    "paper": "#0C110E", "panel": "#141C17", "surfaceAlt": "#0E1511", "ink": "#E6F2EA", "muted": "#9AB3A3",
+    "primary": "#7AE582", "onPrimary": "#0C110E", "accent": "#E9C46A", "soft": "#1B2920", "line": "#2C4235",
+    "display": "Space Grotesk", "body": "JetBrains Mono", "mono": "JetBrains Mono", "dark": true
+  },
+  "obsidianpress": {
+    "name": "Obsidian Press",
+    "paper": "#141016", "panel": "#1F1922", "surfaceAlt": "#28202B", "ink": "#F2EAE1", "muted": "#C8B9C7",
+    "primary": "#E06D53", "onPrimary": "#141016", "accent": "#E06D53", "soft": "#332638", "line": "#473B4D",
+    "display": "Cormorant Garamond", "body": "Commissioner", "mono": "Source Code Pro", "dark": true
+  },
+  "botanical": {
+    "name": "Botanical Ledger",
+    "paper": "#F4F6F0", "panel": "#FAFBF7", "surfaceAlt": "#E9EDE2", "ink": "#1B4332", "muted": "#3B5E4C",
+    "primary": "#1B4332", "onPrimary": "#FAFBF7", "accent": "#C85A32", "accentText": "#96411C", "soft": "#D8E2DC", "line": "#1B4332",
+    "display": "Fraunces", "body": "Plus Jakarta Sans", "mono": "Source Code Pro", "dark": false
+  }
+}
