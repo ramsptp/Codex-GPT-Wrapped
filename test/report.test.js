@@ -167,7 +167,7 @@ test('share-card drawing uses a six-metric allowlist and never paints private pr
   assert.match(JSON.stringify(data), /measured/);
   assert.doesNotMatch(JSON.stringify(data), /SECRET/);
   for (const id of STYLES) runInNewContext(`drawCard(ctx, cardModel(stats), THEMES["${id}"], "${id}", {}, "", null);`, context);
-  assert.ok(painted.includes('npx wrappedcodex'));
+  assert.ok(painted.includes('npx wrappedgpt'));
   assert.doesNotMatch(painted.join(' '), /SECRET/);
   stats.source = 'chatgpt';
   const chat = runInNewContext('cardModel(stats)', context);
@@ -178,7 +178,7 @@ test('share-card drawing uses a six-metric allowlist and never paints private pr
 test('theme picker honors explicit style, persists selection and updates all five buttons', async () => {
   const script = await fs.readFile(new URL('../src/share-client.js', import.meta.url), 'utf8');
   const buttons = [];
-  const storage = new Map([['wrappedcodex-style', 'terminal']]);
+  const storage = new Map([['wrappedgpt-style', 'terminal']]);
   const makeElement = tag => ({
     tag, dataset: {}, attributes: {}, children: [], handlers: {},
     setAttribute(key, value) { this.attributes[key] = value; },
@@ -199,7 +199,7 @@ test('theme picker honors explicit style, persists selection and updates all fiv
     const button = buttons.find(b => b.dataset.themePick === id);
     button.handlers.click();
     assert.equal(context.document.body.dataset.theme, id);
-    assert.equal(storage.get('wrappedcodex-style'), id);
+    assert.equal(storage.get('wrappedgpt-style'), id);
     assert.equal(button.attributes['aria-pressed'], 'true');
     assert.equal(buttons.filter(b => b.attributes['aria-pressed'] === 'true').length, 1);
   }
@@ -316,13 +316,13 @@ test('report controls redraw the preview and request a local PNG download', asyn
   await settle();
   assert.equal(doc.body.dataset.theme, 'phosphor');
   const footer = nodes.get('hide-footer');
-  assert.ok(painted.includes('npx wrappedcodex'));
+  assert.ok(painted.includes('npx wrappedgpt'));
   painted.length = 0;
   footer.checked = true;
   footer.handlers.change();
   await settle();
   assert.ok(painted.length > 0);
-  assert.doesNotMatch(painted.join(' '), /github\.com|npx wrappedcodex/);
+  assert.doesNotMatch(painted.join(' '), /github\.com|npx wrappedgpt/);
   const name = nodes.get('share-name');
   name.value = 'Sample name';
   name.handlers.input();
@@ -335,7 +335,7 @@ test('report controls redraw the preview and request a local PNG download', asyn
   assert.equal(nodes.get('remove-photo').hidden, true);
   nodes.get('download-card').handlers.click();
   assert.equal(requestedType, 'image/png');
-  assert.deepEqual(downloads, ['wrappedcodex-chatgpt-phosphor.png']);
+  assert.deepEqual(downloads, ['wrappedgpt-chatgpt-phosphor.png']);
   assert.equal(nodes.get('card-status').textContent, 'PNG download started.');
 });
 

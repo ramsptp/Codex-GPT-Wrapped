@@ -1,9 +1,9 @@
 {
-  "name": "wrappedcodex",
+  "name": "wrappedgpt",
   "version": "1.0.0",
   "description": "A local year in review for Codex and ChatGPT.",
   "type": "module",
-  "bin": { "wrappedcodex": "bin/cli.js" },
+  "bin": { "wrappedgpt": "bin/cli.js" },
   "files": ["bin", "src"],
   "engines": { "node": ">=22.15.0" },
   "scripts": { "test": "node --test", "start": "node bin/cli.js" },

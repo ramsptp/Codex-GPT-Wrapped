@@ -9,7 +9,7 @@ const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding:
 test('help works through the command-line entry point', () => {
   const result = run('--help');
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /Usage: wrappedcodex/);
+  assert.match(result.stdout, /Usage: wrappedgpt/);
 });
 
 test('version is available', () => {

@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { emptyDay } from './merge.js';
 
 export const ARCHIVE_VERSION = 1;
-export const defaultArchivePath = (home = os.homedir()) => path.join(home, '.wrappedcodex', 'archive.json');
+export const defaultArchivePath = (home = os.homedir()) => path.join(home, '.wrappedgpt', 'archive.json');
 const HASH = /^[a-f0-9]{64}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LABEL = /^[a-zA-Z0-9_.:/ -]{1,120}$/;

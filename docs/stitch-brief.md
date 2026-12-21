@@ -57,7 +57,7 @@ Design a 4:5 portrait (1080 x 1350) poster that's recognizable in a social feed 
 - Top area: "My 2026 Codex & GPT Wrapped" with the actual selected product label and optional name/profile photo.
 - Personality badge and name are the visual focus.
 - Six concise statistics: active time, active days, prompts, sessions/conversations, measured/estimated tokens (separate when both products appear) and longest streak. On the combined card, show each product's sessions/conversations as a single clearly labelled metric with two values. A token metric may show two lines for measured Codex and estimated ChatGPT values.
-- Bottom: `npx wrappedcodex` and `github.com/ramsptp/Codex-GPT-Wrapped`.
+- Bottom: `npx wrappedgpt` and `github.com/ramsptp/Codex-GPT-Wrapped`.
 - No project names, conversation titles, messages, file paths, code, user identifiers or account data. The optional name/photo appears only if the user adds them. The photo stays on the device.
 
 ## Illustrated badge assets

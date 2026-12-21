@@ -235,7 +235,7 @@ function drawCard(ctx, model, theme, id, badge, name, avatar, hideFooter = false
   });
   if (hideFooter) return;
   line(ctx, x, 1162, x + width, 1162, theme.primary, 2);
-  const command = 'npx wrappedcodex';
+  const command = 'npx wrappedgpt';
   font(ctx, theme.mono, 23, 600);
   const commandWidth = ctx.measureText(command).width + 28;
   ctx.fillStyle = theme.primary;
@@ -289,7 +289,7 @@ function setTheme(value, { persist = true } = {}) {
     button.setAttribute('aria-pressed', String(button.dataset.themePick === value));
   }
   if (persist) {
-    try { localStorage.setItem('wrappedcodex-style', value); } catch { /* Local files may deny storage. */ }
+    try { localStorage.setItem('wrappedgpt-style', value); } catch { /* Local files may deny storage. */ }
   }
   void refreshCard();
 }
@@ -309,7 +309,7 @@ function initThemePicker() {
     byId('theme-picker').append(button);
   }
   let saved;
-  try { saved = localStorage.getItem('wrappedcodex-style'); } catch { /* Local storage is optional. */ }
+  try { saved = localStorage.getItem('wrappedgpt-style'); } catch { /* Local storage is optional. */ }
   setTheme(REPORT_STYLE ?? (Object.hasOwn(THEMES, saved) ? saved : 'precision'), { persist: false });
 }
 
@@ -361,7 +361,7 @@ function initShareCard() {
       const url = URL.createObjectURL(blob);
       const link = element('a');
       link.href = url;
-      link.download = 'wrappedcodex-' + source + '-' + style + '.png';
+      link.download = 'wrappedgpt-' + source + '-' + style + '.png';
       document.body.append(link);
       link.click();
       link.remove();
