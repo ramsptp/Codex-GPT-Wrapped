@@ -8,7 +8,7 @@
   <title>Codex &amp; GPT Wrapped</title>
   <style>/* CSS */</style>
 </head>
-<body data-theme="archive">
+<body data-theme="precision">
   <header class="toolbar">
     <div class="toolbar-inner">
       <a class="brand" href="#intro"><span id="brand-year" class="year-stamp"></span> Codex &amp; GPT Wrapped</a>
@@ -23,6 +23,7 @@
   </header>
   <main id="report">
     <section id="intro" class="chapter hero">
+      <div class="inner">
       <div class="hero-story">
         <p id="range" class="eyebrow date-stamp"></p>
         <h1 id="title">Codex &amp; GPT Wrapped</h1>
@@ -30,35 +31,44 @@
         <a id="explore-link" class="button" href="#glance">Explore your year</a>
       </div>
       <aside class="hero-note">
+        <div class="year-portrait" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3.5"><rect x="10" y="10" width="52" height="52" rx="11"/><path d="M23 25l11 10-11 10M39 45h12" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hero-year"></span></div>
         <p class="eyebrow"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Local privacy</p>
         <p>Generated on your machine by <code>npx wrappedcodex</code>. This page loads no external resources.</p>
       </aside>
+      </div>
     </section>
-    <div id="empty" class="chapter" hidden>
+    <div id="empty" class="chapter" hidden><div class="inner">
       <h2>No activity for this selection</h2>
-      <p id="empty-copy"></p>
+      <p id="empty-copy"></p></div>
     </div>
     <div id="chapters">
       <section id="started" class="chapter">
+      <div class="inner">
         <p class="eyebrow">All-time firsts</p>
         <h2>Where it started</h2>
         <div id="firsts" class="metric-grid"></div>
         <p class="note">Based on the oldest history available to this tool.</p>
-      </section>
+      </div>
+    </section>
       <section id="glance" class="chapter">
+      <div class="inner">
         <h2>Your year at a glance</h2>
         <p id="pace" class="lead"></p>
         <div id="glance-grid" class="metric-grid"></div>
         <p class="note">Active time adds gaps of up to 30 minutes between messages; overlapping sessions can count separately.</p>
-      </section>
+      </div>
+    </section>
       <section id="tokens" class="chapter accent">
+      <div class="inner">
         <h2>The big number</h2>
         <div id="tokens-grid" class="metric-grid"></div>
         <p id="token-comparison" class="lead"></p>
         <p class="note">Codex totals come from recorded token usage. ChatGPT tokens are estimated at about four text characters per token. Internal reviews are shown separately.</p>
         <div id="token-details" class="metric-grid"></div>
-      </section>
+      </div>
+    </section>
       <section id="rhythm" class="chapter">
+      <div class="inner">
         <h2>Your rhythm</h2>
         <div id="rhythm-grid" class="metric-grid"></div>
         <figure>
@@ -69,8 +79,10 @@
           <figcaption>Weekday and weekend messages</figcaption>
           <div id="week-chart"></div>
         </figure>
-      </section>
+      </div>
+    </section>
       <section id="streak" class="chapter">
+      <div class="inner">
         <h2>Keeping the streak</h2>
         <div id="streak-grid" class="metric-grid"></div>
         <figure>
@@ -81,39 +93,51 @@
           <figcaption>Daily activity (local time)</figcaption>
           <div id="activity-chart"></div>
         </figure>
-      </section>
+      </div>
+    </section>
       <section id="favorites" class="chapter">
+      <div class="inner">
         <h2>Your favorites</h2>
         <div class="rank-grid">
           <div id="tools-panel" class="rank-panel"><h3>Codex tools</h3><div id="tools-list"></div></div>
           <div id="codex-models-panel" class="rank-panel"><h3>Codex models</h3><p class="note">Measured tokens</p><div id="codex-models"></div></div>
           <div id="chatgpt-models-panel" class="rank-panel"><h3>ChatGPT models</h3><p class="note">Estimated output tokens</p><div id="chatgpt-models"></div></div>
         </div>
-      </section>
+      </div>
+    </section>
       <section id="projects" class="chapter">
+      <div class="inner">
         <h2>What you worked on</h2>
         <p class="note">Top Codex projects by messages. Project names can be anonymized when creating a report.</p>
         <div id="projects-list"></div>
-      </section>
+      </div>
+    </section>
       <section id="deep-work" class="chapter accent">
+      <div class="inner">
         <h2>Deep work</h2>
         <div id="deep-work-grid" class="metric-grid"></div>
         <p id="deep-work-copy"></p>
-      </section>
+      </div>
+    </section>
       <section id="activity" class="chapter">
+      <div class="inner">
         <h2>How you worked</h2>
         <div id="activities-grid" class="metric-grid"></div>
         <div id="extra-ranks" class="rank-grid">
           <div id="clients-panel" class="rank-panel"><h3>Codex clients</h3><div id="clients-list"></div></div>
           <div id="efforts-panel" class="rank-panel"><h3>Reasoning effort</h3><div id="efforts-list"></div></div>
         </div>
-      </section>
+      </div>
+    </section>
       <section id="manners" class="chapter">
+      <div class="inner">
         <h2>Mind your manners</h2>
         <p id="words-disabled" hidden>Word counting was disabled when this report was created.</p>
         <div id="manners-grid" class="metric-grid"></div>
-      </section>
+      </div>
+    </section>
       <section id="footprint" class="chapter">
+      <div class="inner">
         <h2>Footprint, roughly</h2>
         <div id="footprint-grid" class="metric-grid"></div>
         <p id="footprint-copy" class="note"></p>
@@ -122,12 +146,16 @@
           <p>We multiply the number of recorded model responses by published figures for two other AI systems. Their methodologies and workloads differ. These figures illustrate a broad scenario range and cannot measure your actual OpenAI water or carbon usage.</p>
           <ul id="footprint-sources"></ul>
         </details>
-      </section>
+      </div>
+    </section>
       <section id="personality" class="chapter personality">
+      <div class="inner">
         <div class="badge-frame"><img id="personality-badge" width="210" height="210" alt=""></div>
         <div><p class="eyebrow">Your AI personality</p><h2 id="personality-name"></h2><p id="personality-reason" class="lead"></p></div>
-      </section>
+      </div>
+    </section>
       <section id="share" class="chapter">
+      <div class="inner">
         <h2>Share your year</h2>
         <p class="note">A portrait-sized PNG created on your device, with six highlights from the selected source.</p>
         <div class="share-layout">
@@ -146,21 +174,31 @@
             <p id="card-status" class="note" role="status" aria-live="polite"></p>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
     </div>
     <section id="coverage" class="chapter">
+      <div class="inner">
       <h2>Data coverage</h2>
       <div id="coverage-grid" class="metric-grid"></div>
       <p id="coverage-copy" class="note"></p>
       <p class="note" id="chatgpt-hint" hidden>To include ChatGPT, request an export through Settings &gt; Data controls &gt; Export data and run <code>wrappedcodex --chatgpt &lt;path-to-export&gt;</code>.</p>
+      </div>
     </section>
     <section id="outro" class="chapter">
+      <div class="inner">
       <h2>See you next year.</h2>
       <p>Thanks for making this part of your year.</p>
       <a class="button" href="https://github.com/ramsptp/Codex-GPT-Wrapped" target="_blank" rel="noopener noreferrer">Star it on GitHub</a>
       <p class="note">Independent project by ramsptp, unaffiliated with OpenAI.</p>
+      </div>
     </section>
   </main>
+  <nav class="story-nav" id="story-nav" aria-label="Report pages" hidden>
+    <button type="button" id="story-prev" aria-label="Previous page">&uarr;</button>
+    <span id="story-position" aria-live="off"></span>
+    <button type="button" id="story-next" aria-label="Next page">&darr;</button>
+  </nav>
   <noscript><p class="chapter">Enable JavaScript to view your local report.</p></noscript>
   <script>/* SCRIPT */</script>
 </body>

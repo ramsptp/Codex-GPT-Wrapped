@@ -1,24 +1,6 @@
 [
   {
     "weight": "400 700",
-    "file": "crimsonpro.woff2",
-    "family": "Crimson Pro",
-    "license": "crimsonpro-OFL.txt"
-  },
-  {
-    "weight": "400 700",
-    "file": "commissioner.woff2",
-    "family": "Commissioner",
-    "license": "commissioner-OFL.txt"
-  },
-  {
-    "weight": "400 700",
-    "file": "sourcecodepro.woff2",
-    "family": "Source Code Pro",
-    "license": "sourcecodepro-OFL.txt"
-  },
-  {
-    "weight": "400 700",
     "file": "spacegrotesk.woff2",
     "family": "Space Grotesk",
     "license": "spacegrotesk-OFL.txt"
@@ -28,12 +10,6 @@
     "file": "plusjakartasans.woff2",
     "family": "Plus Jakarta Sans",
     "license": "plusjakartasans-OFL.txt"
-  },
-  {
-    "weight": "400 800",
-    "file": "syne.woff2",
-    "family": "Syne",
-    "license": "syne-OFL.txt"
   },
   {
     "weight": "400 700",
@@ -48,15 +24,33 @@
     "license": "jetbrainsmono-OFL.txt"
   },
   {
+    "license": "ibmplexsans-OFL.txt",
     "weight": "400 700",
-    "file": "cormorantgaramond.woff2",
-    "family": "Cormorant Garamond",
-    "license": "cormorantgaramond-OFL.txt"
+    "family": "IBM Plex Sans",
+    "file": "ibmplexsans.woff2"
   },
   {
-    "weight": "400 700",
-    "file": "fraunces.woff2",
-    "family": "Fraunces",
-    "license": "fraunces-OFL.txt"
+    "license": "ibmplexmono-OFL.txt",
+    "weight": "500",
+    "family": "IBM Plex Mono",
+    "file": "ibmplexmono.woff2"
+  },
+  {
+    "license": "bricolagegrotesque-OFL.txt",
+    "weight": "400 800",
+    "family": "Bricolage Grotesque",
+    "file": "bricolagegrotesque.woff2"
+  },
+  {
+    "license": "dmseriftext-OFL.txt",
+    "weight": "400",
+    "family": "DM Serif Text",
+    "file": "dmseriftext.woff2"
+  },
+  {
+    "license": "dmmono-OFL.txt",
+    "weight": "500",
+    "family": "DM Mono",
+    "file": "dmmono.woff2"
   }
 ]

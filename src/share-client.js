@@ -1,6 +1,6 @@
 const CARD_WIDTH = 1080;
 const CARD_HEIGHT = 1350;
-let currentTheme = 'archive';
+let currentTheme = 'precision';
 let currentStats = null;
 let photo = null;
 let photoRequest = 0;
@@ -105,16 +105,17 @@ function frame(ctx, theme, id) {
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
   ctx.strokeStyle = theme.primary;
   ctx.lineWidth = 3;
-  if (id === 'archive' || id === 'obsidianpress') {
-    ctx.strokeRect(54, 54, 972, 1242);
+  if (id === 'precision') {
     ctx.strokeStyle = theme.line;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(65, 65, 950, 1220);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(54, 54, 972, 1242);
+    ctx.fillStyle = theme.accent;
+    ctx.fillRect(54, 54, 62, 7);
   } else if (id === 'blueprint') {
     ctx.save();
     ctx.globalAlpha = .55;
-    for (let x = 32; x < CARD_WIDTH; x += 32) line(ctx, x, 0, x, CARD_HEIGHT, theme.soft);
-    for (let y = 32; y < CARD_HEIGHT; y += 32) line(ctx, 0, y, CARD_WIDTH, y, theme.soft);
+    for (let x = 40; x < CARD_WIDTH; x += 40) line(ctx, x, 0, x, CARD_HEIGHT, theme.line);
+    for (let y = 40; y < CARD_HEIGHT; y += 40) line(ctx, 0, y, CARD_WIDTH, y, theme.line);
     ctx.restore();
     ctx.strokeStyle = theme.primary;
     ctx.lineWidth = 2;
@@ -123,14 +124,16 @@ function frame(ctx, theme, id) {
       line(ctx, x - 13, y, x + 13, y, theme.primary, 2);
       line(ctx, x, y - 13, x, y + 13, theme.primary, 2);
     }
-  } else if (id === 'colorblock') {
-    ctx.fillStyle = theme.accent;
-    ctx.fillRect(0, 0, CARD_WIDTH, 28);
+  } else if (id === 'zine') {
     ctx.fillStyle = theme.soft;
-    ctx.fillRect(0, CARD_HEIGHT - 30, CARD_WIDTH, 30);
-    ctx.strokeStyle = theme.ink;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(52, 52, 976, 1246);
+    ctx.fillRect(63, 63, 970, 1240);
+    ctx.fillStyle = theme.paper;
+    ctx.fillRect(52, 52, 970, 1240);
+    ctx.fillStyle = theme.accent;
+    ctx.fillRect(52, 52, 970, 14);
+    ctx.strokeStyle = theme.primary;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(52, 52, 970, 1240);
   } else if (id === 'phosphor') {
     ctx.save();
     ctx.globalAlpha = .07;
@@ -143,26 +146,11 @@ function frame(ctx, theme, id) {
       line(ctx, x, y, x + 36 * dx, y, theme.primary, 4);
       line(ctx, x, y, x, y + 36 * dy, theme.primary, 4);
     }
-  } else if (id === 'botanical') {
-    ctx.strokeStyle = theme.primary;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(54, 54, 972, 1242);
-    ctx.save();
-    ctx.translate(940, 108);
-    ctx.rotate(Math.PI / 4);
-    for (let i = 0; i < 3; i++) {
-      ctx.strokeStyle = theme.accent;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(i * 20 - 28, i * 20, 28, 11, -.65, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
   } else {
     ctx.strokeStyle = theme.line;
     ctx.lineWidth = 2;
     ctx.strokeRect(54, 54, 972, 1242);
-    line(ctx, 54, 54, 1026, 54, theme.primary, 6);
+    line(ctx, 54, 54, 1026, 54, theme.accent, 6);
   }
 }
 
@@ -227,11 +215,11 @@ function drawCard(ctx, model, theme, id, badge, name, avatar) {
   model.metrics.forEach((metric, i) => {
     const cx = x + (i % 3) * (cellW + gap);
     const cy = gridY + Math.floor(i / 3) * (cellH + gap);
-    const highlighted = id === 'colorblock' && (i === 1 || i === 4);
+    const highlighted = id === 'zine' && (i === 1 || i === 4);
     ctx.fillStyle = highlighted ? theme.soft : theme.panel;
     ctx.fillRect(cx, cy, cellW, cellH);
     ctx.strokeStyle = theme.line;
-    ctx.lineWidth = id === 'colorblock' ? 2 : 1.3;
+    ctx.lineWidth = id === 'zine' ? 2.5 : 1.3;
     ctx.strokeRect(cx, cy, cellW, cellH);
     ctx.fillStyle = theme.muted;
     ctx.fillText(fit(ctx, metric.label.toUpperCase(), cellW - 28, theme.mono, 17, 12, 600), cx + 14, cy + 29);
@@ -318,7 +306,7 @@ function initThemePicker() {
   }
   let saved;
   try { saved = localStorage.getItem('wrappedcodex-style'); } catch { /* Local storage is optional. */ }
-  setTheme(REPORT_STYLE ?? (Object.hasOwn(THEMES, saved) ? saved : 'archive'), { persist: false });
+  setTheme(REPORT_STYLE ?? (Object.hasOwn(THEMES, saved) ? saved : 'precision'), { persist: false });
 }
 
 async function choosePhoto(file) {

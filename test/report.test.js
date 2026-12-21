@@ -59,19 +59,23 @@ test('user-controlled strings cannot terminate the embedded script', () => {
   assert.doesNotMatch(html, /<img src=x/);
 });
 
-test('all seven Stitch themes, ten badges, and open-license fonts are embedded', () => {
-  assert.deepEqual(STYLES, ['archive', 'blueprint', 'afterhours', 'colorblock', 'phosphor', 'obsidianpress', 'botanical']);
+test('five revised themes, ten badges and open-license fonts are embedded', () => {
+  assert.deepEqual(STYLES, ['precision', 'terminal', 'blueprint', 'zine', 'phosphor']);
   assert.equal(Object.keys(BADGES).length, 10);
-  assert.equal(normalizeStyle('obsidian-press'), 'obsidianpress');
+  assert.equal(normalizeStyle('risograph-zine'), 'zine');
   assert.throws(() => normalizeStyle('unknown'), /Unknown style/);
+  assert.throws(() => normalizeStyle('archive'), /Unknown style/);
   const fonts = fontFaces();
-  assert.equal((fonts.match(/@font-face/g) ?? []).length, 10);
-  assert.equal((fonts.match(/src: url\(data:font\/woff2;base64,/g) ?? []).length, 10);
+  assert.equal((fonts.match(/@font-face/g) ?? []).length, 9);
+  assert.equal((fonts.match(/src: url\(data:font\/woff2;base64,/g) ?? []).length, 9);
   assert.match(fonts, /SIL OPEN FONT LICENSE/i);
   const html = buildReport(fixtureStats(), { style: 'phosphor' });
   assert.match(html, /const REPORT_STYLE = "phosphor"/);
   for (const theme of STYLES) assert.match(html, new RegExp('\\[data-theme="' + theme + '"\\]'));
   assert.match(html, /id="share-canvas" width="1080" height="1350"/);
+  assert.match(html, /scroll-snap-type: y proximity/);
+  assert.match(html, /min-height: 100svh/);
+  assert.match(html, /id="story-next"/);
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com|fonts\.googleapis\.com\/css/);
 });
 
@@ -106,10 +110,10 @@ test('share-card drawing uses a six-metric allowlist and never paints private pr
   assert.doesNotMatch(JSON.stringify(chat), /measured|Codex/);
 });
 
-test('theme picker honors explicit style, persists selection and updates all seven buttons', async () => {
+test('theme picker honors explicit style, persists selection and updates all five buttons', async () => {
   const script = await fs.readFile(new URL('../src/share-client.js', import.meta.url), 'utf8');
   const buttons = [];
-  const storage = new Map([['wrappedcodex-style', 'afterhours']]);
+  const storage = new Map([['wrappedcodex-style', 'terminal']]);
   const makeElement = tag => ({
     tag, dataset: {}, attributes: {}, children: [], handlers: {},
     setAttribute(key, value) { this.attributes[key] = value; },
@@ -124,7 +128,7 @@ test('theme picker honors explicit style, persists selection and updates all sev
     localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
   };
   runInNewContext(script + '\ninitThemePicker();', context);
-  assert.equal(buttons.length, 7);
+  assert.equal(buttons.length, 5);
   assert.equal(context.document.body.dataset.theme, 'blueprint');
   for (const id of STYLES) {
     const button = buttons.find(b => b.dataset.themePick === id);
@@ -148,11 +152,13 @@ test('report controls redraw the preview and request a local PNG download', asyn
       timestamps: [timestamp, timestamp + 120000],
     } },
   }] }), range);
-  const html = buildReport(stats, { style: 'archive' });
+  const html = buildReport(stats, { style: 'precision' });
   const code = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const nodes = new Map();
   const downloads = [];
   const painted = [];
+  const windowHandlers = {};
+  let scrollTop = 0;
   const noop = () => {};
   const context2d = {
     fillText: text => painted.push(text), measureText: text => ({ width: text.length * 12 }),
@@ -175,18 +181,32 @@ test('report controls redraw the preview and request a local PNG download', asyn
     };
   }
   for (const [, id] of html.matchAll(/\sid="([^"]+)"/g)) nodes.set(id, makeElement('div'));
+  const chapters = [...html.matchAll(/<(?:section|div) id="([^"]+)" class="chapter[^"]*"/g)].map(([, id]) => {
+    const page = nodes.get(id);
+    page.id = id;
+    page.closest = () => page.hidden ? page : null;
+    return page;
+  });
+  for (const page of chapters) {
+    const visibleIndex = () => chapters.filter(item => !item.hidden).indexOf(page);
+    page.getBoundingClientRect = () => ({ top: visibleIndex() * 900 - scrollTop, bottom: (visibleIndex() + 1) * 900 - scrollTop });
+    page.scrollIntoView = () => { scrollTop = visibleIndex() * 900; windowHandlers.scroll(); };
+  }
   const sourceButtons = ['both', 'codex', 'chatgpt'].map(source => ({ ...makeElement('button'), dataset: { source } }));
   const doc = {
     body: makeElement('body'), fonts: { load: () => Promise.resolve([]) },
     getElementById: id => nodes.get(id), createElement: makeElement,
     createElementNS: (_, tag) => makeElement(tag),
-    querySelectorAll: selector => selector === '[data-source]' ? sourceButtons : nodes.get('theme-picker').children,
+    querySelectorAll: selector => selector === '[data-source]' ? sourceButtons :
+      selector === 'main .chapter' ? chapters : nodes.get('theme-picker').children,
   };
   const vm = {
     document: doc, localStorage: { getItem: () => null, setItem: noop },
     Image: class { set src(value) { this.url = value; this.onload(); } },
     URL: { createObjectURL: () => 'blob:test', revokeObjectURL: noop },
     createImageBitmap: async () => ({ width: 32, height: 32, close: noop }),
+    window: { innerHeight: 900, requestAnimationFrame: fn => setImmediate(fn),
+      addEventListener: (event, fn) => { windowHandlers[event] = fn; } },
     setTimeout: fn => fn(),
   };
   runInNewContext(code, vm);
@@ -195,6 +215,14 @@ test('report controls redraw the preview and request a local PNG download', asyn
   const canvas = nodes.get('share-canvas');
   assert.match(canvas.attributes['aria-label'], /Codex & GPT/);
   assert.equal(nodes.get('download-card').disabled, false);
+  assert.equal(nodes.get('story-prev').disabled, true);
+  assert.match(nodes.get('story-position').textContent, /^1 \/ /);
+  nodes.get('story-next').handlers.click();
+  await settle();
+  assert.match(nodes.get('story-position').textContent, /^2 \/ /);
+  nodes.get('story-prev').handlers.click();
+  await settle();
+  assert.match(nodes.get('story-position').textContent, /^1 \/ /);
   sourceButtons[2].handlers.click();
   await settle();
   assert.match(canvas.attributes['aria-label'], /ChatGPT/);
@@ -235,13 +263,13 @@ test('CLI generates a private self-contained report with --out and --no-open', a
   ];
   await fs.writeFile(file, events.map(event => JSON.stringify(event)).join('\n'));
   const output = path.join(dir, 'wrapped.html');
-  const args = ['bin/cli.js', '--codex-dir', codex, '--year', '2026', '--hide-projects', '--no-archive', '--no-open', '--style', 'botanical', '--out'];
+  const args = ['bin/cli.js', '--codex-dir', codex, '--year', '2026', '--hide-projects', '--no-archive', '--no-open', '--style', 'zine', '--out'];
   const result = spawnSync(process.execPath, [...args, output], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   const html = await fs.readFile(output, 'utf8');
   assert.doesNotMatch(html, /SECRET_/);
   assert.match(html, /Report|Wrapped/);
-  assert.match(html, /const REPORT_STYLE = "botanical"/);
+  assert.match(html, /const REPORT_STYLE = "zine"/);
   const forbidden = spawnSync(process.execPath, [...args, path.join(codex, 'wrapped.html')], { encoding: 'utf8' });
   assert.equal(forbidden.status, 1);
 });

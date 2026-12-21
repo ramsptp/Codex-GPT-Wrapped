@@ -1,44 +1,32 @@
 {
-  "archive": {
-    "name": "Archive",
-    "paper": "#FEF9EF", "panel": "#F8F3E9", "surfaceAlt": "#F2EDE3", "ink": "#1D1C16", "muted": "#43474E",
-    "primary": "#022448", "onPrimary": "#FFFFFF", "accent": "#8B5000", "soft": "#FDAD59", "line": "#C4C6CF",
-    "display": "Crimson Pro", "body": "Commissioner", "mono": "Source Code Pro", "dark": false
+  "precision": {
+    "name": "Precision",
+    "paper": "#FFFFFF", "panel": "#F7F7F8", "surfaceAlt": "#E6F4EF", "ink": "#0D0D0D", "muted": "#5D5D66",
+    "primary": "#0D0D0D", "onPrimary": "#FFFFFF", "accent": "#0E7C5B", "soft": "#E6F4EF", "line": "#E2E2E6",
+    "display": "Plus Jakarta Sans", "body": "Inter", "mono": "JetBrains Mono", "dark": false
+  },
+  "terminal": {
+    "name": "Terminal",
+    "paper": "#0D0D0F", "panel": "#17171A", "surfaceAlt": "#132A22", "ink": "#F4F4F5", "muted": "#A1A1AA",
+    "primary": "#F4F4F5", "onPrimary": "#0D0D0F", "accent": "#34D399", "soft": "#132A22", "line": "#2A2A2E",
+    "display": "Space Grotesk", "body": "Inter", "mono": "JetBrains Mono", "dark": true
   },
   "blueprint": {
     "name": "Blueprint",
-    "paper": "#FAF8F2", "panel": "#FFFFFF", "surfaceAlt": "#EEF2FA", "ink": "#1A459C", "muted": "#2D5EC4",
-    "primary": "#1A459C", "onPrimary": "#FFFFFF", "accent": "#2D5EC4", "soft": "#D4DCF0", "line": "#1A459C",
-    "display": "Space Grotesk", "body": "Space Grotesk", "mono": "Source Code Pro", "dark": false
+    "paper": "#F4F1EA", "panel": "#EAE5D9", "surfaceAlt": "#DCE6F7", "ink": "#102A43", "muted": "#486581",
+    "primary": "#102A43", "onPrimary": "#F4F1EA", "accent": "#1D4ED8", "soft": "#DCE6F7", "line": "#C7C0B0",
+    "display": "IBM Plex Sans", "body": "IBM Plex Sans", "mono": "IBM Plex Mono", "dark": false
   },
-  "afterhours": {
-    "name": "After Hours",
-    "paper": "#111317", "panel": "#1B1F26", "surfaceAlt": "#232832", "ink": "#F3EFEA", "muted": "#B8B2A6",
-    "primary": "#F4A261", "onPrimary": "#111317", "accent": "#F4A261", "soft": "#3B2B1E", "line": "#2E3440",
-    "display": "Plus Jakarta Sans", "body": "Plus Jakarta Sans", "mono": "Source Code Pro", "dark": true
-  },
-  "colorblock": {
-    "name": "Colorblock",
-    "paper": "#FFFDF9", "panel": "#FFFFFF", "surfaceAlt": "#F6D05C", "ink": "#18181B", "muted": "#3F3F46",
-    "primary": "#5E4AE3", "onPrimary": "#FFFFFF", "accent": "#E85D4A", "accentText": "#B23829", "soft": "#F6D05C", "line": "#18181B",
-    "display": "Syne", "body": "Inter", "mono": "Source Code Pro", "dark": false
+  "zine": {
+    "name": "Risograph Zine",
+    "paper": "#F6F1E7", "panel": "#EFE9DC", "surfaceAlt": "#EAE2D3", "ink": "#1D1C16", "muted": "#494740",
+    "primary": "#162C5B", "onPrimary": "#FFFFFF", "accent": "#B72216", "soft": "#E3A824", "line": "#C5BEB0",
+    "display": "Bricolage Grotesque", "body": "Bricolage Grotesque", "mono": "DM Mono", "sub": "DM Serif Text", "dark": false
   },
   "phosphor": {
     "name": "Phosphor",
     "paper": "#0C110E", "panel": "#141C17", "surfaceAlt": "#0E1511", "ink": "#E6F2EA", "muted": "#9AB3A3",
     "primary": "#7AE582", "onPrimary": "#0C110E", "accent": "#E9C46A", "soft": "#1B2920", "line": "#2C4235",
     "display": "Space Grotesk", "body": "JetBrains Mono", "mono": "JetBrains Mono", "dark": true
-  },
-  "obsidianpress": {
-    "name": "Obsidian Press",
-    "paper": "#141016", "panel": "#1F1922", "surfaceAlt": "#28202B", "ink": "#F2EAE1", "muted": "#C8B9C7",
-    "primary": "#E06D53", "onPrimary": "#141016", "accent": "#E06D53", "soft": "#332638", "line": "#473B4D",
-    "display": "Cormorant Garamond", "body": "Commissioner", "mono": "Source Code Pro", "dark": true
-  },
-  "botanical": {
-    "name": "Botanical Ledger",
-    "paper": "#F4F6F0", "panel": "#FAFBF7", "surfaceAlt": "#E9EDE2", "ink": "#1B4332", "muted": "#3B5E4C",
-    "primary": "#1B4332", "onPrimary": "#FAFBF7", "accent": "#C85A32", "accentText": "#96411C", "soft": "#D8E2DC", "line": "#1B4332",
-    "display": "Fraunces", "body": "Plus Jakarta Sans", "mono": "Source Code Pro", "dark": false
   }
 }
