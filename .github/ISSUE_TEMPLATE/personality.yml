@@ -1,0 +1,13 @@
+name: Personality suggestion
+description: Suggest a new Wrapped personality.
+body:
+  - type: input
+    attributes:
+      label: Personality name
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What usage pattern should earn this personality?
+    validations:
+      required: true

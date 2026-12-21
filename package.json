@@ -1,0 +1,16 @@
+{
+  "name": "wrappedcodex",
+  "version": "0.1.0",
+  "description": "A local year in review for Codex and ChatGPT.",
+  "type": "module",
+  "bin": { "wrappedcodex": "bin/cli.js" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=22.15.0" },
+  "scripts": { "test": "node --test", "start": "node bin/cli.js" },
+  "keywords": ["codex", "chatgpt", "wrapped", "year-in-review", "privacy", "cli"],
+  "author": "ramsptp",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/ramsptp/Codex-GPT-Wrapped.git" },
+  "homepage": "https://github.com/ramsptp/Codex-GPT-Wrapped#readme",
+  "bugs": { "url": "https://github.com/ramsptp/Codex-GPT-Wrapped/issues" }
+}

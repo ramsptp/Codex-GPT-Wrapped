@@ -1,0 +1,18 @@
+name: Bug or incorrect statistics
+description: Report a problem using synthetic or redacted details.
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Include expected and actual behavior. Use synthetic examples only.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Operating system and Node.js version
+  - type: checkboxes
+    attributes:
+      label: Privacy
+      options:
+        - label: I have removed private conversation content, paths and credentials.
+          required: true
