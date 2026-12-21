@@ -4,7 +4,12 @@ let revealObserver = null;
 let effectObserver = null;
 
 function reducedMotion() {
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return typeof window !== 'undefined' && (!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || screenshotMode());
+}
+
+// #shot=<section id>: the README screenshots. Everything shows at once, no motion.
+function screenshotMode() {
+  return typeof location !== 'undefined' && /(?:^#|&)shot=/.test(location.hash);
 }
 
 function countParts(text) {

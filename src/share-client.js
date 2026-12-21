@@ -310,7 +310,20 @@ function initThemePicker() {
   }
   let saved;
   try { saved = localStorage.getItem('wrappedgpt-style'); } catch { /* Local storage is optional. */ }
-  setTheme(REPORT_STYLE ?? (Object.hasOwn(THEMES, saved) ? saved : 'precision'), { persist: false });
+  // Read #style= and #shot= by hand: the page may run where URLSearchParams and location are missing.
+  const hash = typeof location !== 'undefined' && typeof location.hash === 'string' ? location.hash.slice(1) : '';
+  const param = key => hash.split('&').map(part => part.split('=')).find(([k]) => k === key)?.[1] ?? null;
+  const asked = param('style');
+  setTheme(Object.hasOwn(THEMES, asked) ? asked : REPORT_STYLE ?? (Object.hasOwn(THEMES, saved) ? saved : 'precision'), { persist: false });
+  // #shot=<section id> shows just that section, for the README screenshots. Harmless otherwise.
+  const shot = param('shot');
+  if (shot && document.getElementById(shot)?.classList.contains('chapter')) {
+    document.documentElement.classList.add('shot');
+    for (const chapter of document.querySelectorAll('.chapter')) {
+      if (chapter.id !== shot) chapter.style.display = 'none';
+    }
+    window.scrollTo(0, 0);
+  }
 }
 
 async function choosePhoto(file) {
