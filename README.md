@@ -28,7 +28,17 @@ npm test
 node bin/cli.js --help
 ```
 
-The current CLI supports help and version. The Codex reader handles raw and zstd-compressed rollouts, plus optional read-only SQLite activity aggregates. The ChatGPT reader accepts conversation JSON, split exports and ZIP or ZIP64 archives, and follows the selected branch while estimating tokens from text length. Statistics and report generation are upcoming.
+The current CLI produces a terminal summary or aggregate JSON. The Codex reader handles raw and zstd-compressed rollouts, plus optional read-only SQLite activity aggregates. The ChatGPT reader accepts conversation JSON, split exports and ZIP or ZIP64 archives, and follows the selected branch while estimating tokens from text length. HTML report generation is upcoming.
+
+```sh
+node bin/cli.js --year 2026 --chatgpt /path/to/export.zip
+node bin/cli.js --json --hide-projects --no-archive --no-words
+node bin/cli.js save
+```
+
+Codex internal guardian reviews are listed separately from human sessions and delegated sub-agents. Active time sums gaps of at most 30 minutes between messages in each conversation or session. Parallel sessions can overlap.
+
+The local Codex archive keeps per-session daily counts and hashed identifiers so older records can survive cleanup. It omits full project paths and conversation text. Use `--no-archive` to disable archive access.
 
 ## Privacy
 

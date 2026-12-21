@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { emptyWords, addWords, countWords } from '../words.js';
+import { emptyWords, addWords, countWords, countAssistantWords } from '../words.js';
 import { readJsonArray } from './json-array.js';
 import { zipEntries, streamZipEntry } from './zip.js';
 
@@ -126,6 +126,7 @@ export function summarizeConversation(conversation, { words = true } = {}) {
       day.responses++;
       day.estimatedOutputTokens += estimate;
       day.regenerations += alternatives;
+      if (words) addWords(day.words, countAssistantWords(content.text));
       const model = modelLabel(message.metadata?.model_slug ?? message.metadata?.default_model_slug);
       day.models[model] = (day.models[model] ?? 0) + estimate;
     }
