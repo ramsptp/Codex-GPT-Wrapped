@@ -5,7 +5,7 @@ import { loadCodex, loadChatGPT } from './sources/index.js';
 import { readArchive, writeArchive, defaultArchivePath } from './archive.js';
 import { mergeSources } from './merge.js';
 import { computeStats } from './stats.js';
-import { formatSummary } from './summary.js';
+import { formatSummary, startProgress } from './summary.js';
 import { buildReport, STYLES } from './report.js';
 import { normalizeStyle } from './themes.js';
 import { openInBrowser } from './open.js';
@@ -110,16 +110,20 @@ export async function main(args, { stdout = console.log, stderr = console.error,
   catch (error) { stderr(error.message); return 1; }
   const words = !options['no-words'];
   const chatgptPath = command === 'save' ? null : options.chatgpt ?? discoverChatGPT();
-  const archive = options['no-archive'] ? null : readArchive(archivePath);
-  const [codex, chatgpt] = await Promise.all([
-    loadCodex({ dir: options['codex-dir'] ?? options.dir, words }),
-    loadChatGPT(chatgptPath, { words }),
-  ]);
-  if (command !== 'save' && !chatgptPath) stderr(
-    'To include ChatGPT, request your data export in ChatGPT Settings > Data controls > Export data, then run wrappedgpt --chatgpt <path-to-export>. Your Codex stats are available now.'
-  );
+  const terminal = !options.json && process.stdout.isTTY && process.stderr.isTTY && process.env.TERM !== 'dumb';
+  const progress = terminal ? startProgress(process.stderr) : null;
+  let codex, chatgpt, merged;
+  try {
+    const archive = options['no-archive'] ? null : readArchive(archivePath);
+    [codex, chatgpt] = await Promise.all([
+      loadCodex({ dir: options['codex-dir'] ?? options.dir, words, onFile: progress?.file }),
+      loadChatGPT(chatgptPath, { words, onChat: progress?.chat }),
+    ]);
+    merged = mergeSources(codex, chatgpt, archive, { words });
+  } finally {
+    progress?.stop();
+  }
   if (chatgptPath && !chatgpt.files) stderr('No ChatGPT conversation export files found at the supplied path.');
-  const merged = mergeSources(codex, chatgpt, archive, { words });
   if (!merged.sessions.length) {
     stderr('No history found. Codex folders checked:\n' + codex.checked.map(dir => '  ' + path.resolve(dir)).join('\n'));
     return 1;
@@ -139,7 +143,7 @@ export async function main(args, { stdout = console.log, stderr = console.error,
     stdout(JSON.stringify(stats, null, 2));
     return 0;
   }
-  stdout(formatSummary(stats));
+  stdout(formatSummary(stats, terminal && !process.env.NO_COLOR));
   const output = path.resolve(options.out ?? defaultReportPath(range, archivePath));
   const protectedDirs = [...codex.checked];
   if (chatgptPath) {
@@ -159,7 +163,8 @@ export async function main(args, { stdout = console.log, stderr = console.error,
     stderr('Could not save the HTML report.');
     return 1;
   }
-  stdout('Report saved to ' + output);
+  stdout('  Report saved to ' + output);
+  if (!chatgptPath) stderr('\n  Add ChatGPT via Settings > Data controls > Export data.\n  Run npx wrappedgpt --chatgpt "path/to/export.zip"');
   if (!options['no-open']) openInBrowser(output);
   return 0;
 }
