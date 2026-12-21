@@ -40,7 +40,7 @@ function metrics(id, rows) {
 function storyStat(id, value, unit = '', animate = true) {
   const text = String(value);
   const main = element('span', text);
-  if (animate && /^\d[\d,.]*$/.test(text)) {
+  if (animate && /^\$?\d[\d,.]*$/.test(text)) {
     main.dataset.countTo = text;
     main.setAttribute('aria-label', text);
   }
@@ -154,7 +154,7 @@ function renderExtras(s, codex, chatgpt, year) {
   visible('chai', showCost && cost.chaiCups >= 1);
   if (showCost) {
     const sum = cost.usd >= 100 ? number(cost.usd) : cost.usd.toFixed(2);
-    storyStat('cost-hero', sum, 'USD');
+    storyStat('cost-hero', '$' + sum);
     set('cost-copy', 'Approximate standard-rate API cost for the tokens we could price. Your actual subscription or API charges may differ.');
     const rows = [];
     if (codex && cost.codex.pricedTokens) rows.push(['Codex token estimate', usd(cost.codex.usd), 'Recorded token quantities']);
@@ -173,10 +173,10 @@ function renderExtras(s, codex, chatgpt, year) {
     byId('price-link').href = cost.pricingUrl;
     if (cost.chaiCups >= 1) {
       storyStat('chai-hero', number(cost.chaiCups), 'cups of chai');
-      set('chai-copy', 'At two cups every day, that would last about ' + number(Math.round(cost.chaiCups / 2)) + ' days. The chaiwala is still waiting.');
-      metrics('chai-grid', [['Approximate rupees', 'INR ' + number(cost.rupees)], ['Biryanis', number(cost.biryanis), 'At INR 150 each'],
-        ['Movie tickets', number(cost.movieTickets), 'At INR 200 each']]);
-      set('chai-note', 'Illustration only: INR ' + cost.chai.priceInr + ' per chai and INR ' + cost.chai.inrPerUsd + ' per USD, dated ' + dateText(cost.chai.rateDate) + '. Local prices vary.');
+      set('chai-copy', 'What if you spent that whole API bill at the chai stall instead?');
+      metrics('chai-grid', [['Days of chai', number(Math.floor(cost.chaiCups / 2)), 'Two cups a day'],
+        ['Plates of biryani', number(cost.biryanis)], ['Movie tickets', number(cost.movieTickets)]]);
+      set('chai-note', 'We converted the API estimate to about INR ' + number(cost.rupees) + ' at INR ' + cost.chai.inrPerUsd + ' per US dollar on ' + dateText(cost.chai.rateDate) + '. We priced a chai at INR ' + cost.chai.priceInr + ', a biryani at INR 150 and a movie ticket at INR 200. Each comparison uses the whole amount.');
       byId('chai-rate-link').href = cost.chai.rateUrl;
       makeChaiCups();
     }
@@ -185,10 +185,8 @@ function renderExtras(s, codex, chatgpt, year) {
   visible('habits', !!s.words);
   if (s.words) {
     const w = s.words;
-    storyStat('habits-hero', number(w.absolutelyRight), w.absolutelyRight === 1 ? 'time' : 'times');
-    set('habits-copy', w.absolutelyRight ? 'That is how often the assistant said you were absolutely right.' : 'No recorded replies used that exact phrase. It had other ways to agree with you.');
     metrics('habits-grid', [
-      ['Just said "go on"', number(w.goOn), 'Includes yes, okay, and continue.'],
+      ['Quick approvals', number(w.goOn), 'Short replies like "go on", "yes" and "continue".'],
       ['Still broken', number(w.stillBroken), 'Prompts with trouble-shooting phrases.'],
       ['ALL CAPS prompts', number(w.yells), 'The keyboard heard you.'],
       ['Swear words', number(w.swears), w.swears ? 'Debugging can be a journey.' : 'Remarkably civil.'],
@@ -371,7 +369,7 @@ function render(source) {
   set('intro-copy', empty ? 'No activity was available for this selection.' :
     number(s.daysActive) + ' active days. ' + number(t.prompts) + ' prompts.');
   byId('explore-link').href = empty ? '#coverage' : (s.first.codex || s.first.chatgpt ? '#started' : '#glance');
-  set('explore-label', empty ? 'View data coverage' : 'Scroll to unwrap');
+  set('explore-label', empty ? 'View data coverage' : 'Scroll or press');
   visible('empty', empty);
   visible('chapters', !empty);
   set('empty-copy', source === 'chatgpt' ? 'No ChatGPT activity was available for these dates. Add an export to include your conversations.' :
@@ -408,7 +406,7 @@ function render(source) {
   const books = [];
   if (codex && measuredBooks > 0) books.push('Codex usage is roughly ' + number(measuredBooks) + ' copies of War and Peace.');
   if (chatgpt && estimatedBooks > 0) books.push('Estimated ChatGPT usage is roughly ' + number(estimatedBooks) + ' copies of War and Peace.');
-  set('token-comparison', books.length ? books.join(' ') + ' Assuming 750,000 tokens per copy.' : 'Every prompt and reply contributes to your total.');
+  set('token-comparison', books.length ? books.join(' ') : 'Every prompt and reply contributes to your total.');
   metrics('token-details', [
     ...(codex ? [['Cached input tokens', number(t.cachedInputTokens)], ['Reasoning output tokens', number(t.reasoningTokens)],
       ['Internal review tokens', number(t.internalReviewTokens)]] : []),
@@ -472,14 +470,15 @@ function render(source) {
   visible('words-disabled', !s.words);
   metrics('manners-grid', manners);
 
-  const rangeText = values => values.map(v => v.toLocaleString('en-US', { maximumFractionDigits: 3 })).join(' - ');
+  const rangeText = values => values.map(v => v.toLocaleString('en-US', { maximumSignificantDigits: 3 })).join(' and ');
   visible('footprint', !!s.footprint);
   if (s.footprint) {
     const carFactor = s.footprintSources.car.co2gPerKm;
-    metrics('footprint-grid', [['Water scenario range (litres)', rangeText(s.footprint.water)],
-      ['Carbon scenario range (kg CO2e)', rangeText(s.footprint.co2)],
-      ['Equivalent average petrol car distance (km)', rangeText(s.footprint.co2.map(kg => kg * 1000 / carFactor))]]);
-    set('footprint-copy', 'Illustrative estimate based on ' + number(t.responses) + ' recorded responses. Actual impact depends on models, infrastructure and workloads.');
+    const { water, co2 } = s.footprint;
+    set('water-title', 'Somewhere between ' + rangeText(water) + ' litres of water.');
+    set('footprint-copy', 'For ' + number(t.responses) + ' replies, we estimate between ' + rangeText(co2) + ' kg of CO₂e. At the high end, here’s what that looks like.');
+    metrics('footprint-grid', [['Water for', number(Math.round(water[1] * 5)), 'Cups of tea'],
+      ['Emissions from driving', rangeText([co2[1] * 1000 / carFactor]) + ' km', 'In a petrol car']]);
     const links = Object.values(s.footprintSources).map(({ label, url }) => {
       const li = element('li');
       const a = element('a', label);
@@ -548,6 +547,17 @@ function initStoryNavigation() {
   };
   previous.addEventListener('click', () => pages[index - 1]?.scrollIntoView({ block: 'start' }));
   next.addEventListener('click', () => pages[index + 1]?.scrollIntoView({ block: 'start' }));
+  window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        event.target.closest('input, select, textarea, [contenteditable], [role="slider"]')) return;
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (!step || !pages[index]) return;
+    const rect = pages[index].getBoundingClientRect();
+    if ((event.key === 'ArrowDown' && rect.bottom > window.innerHeight + 2) ||
+        (event.key === 'ArrowUp' && rect.top < -2)) return;
+    event.preventDefault();
+    if (!event.repeat) pages[index + step]?.scrollIntoView({ block: 'start' });
+  });
   window.addEventListener('scroll', storyNavigation, { passive: true });
   window.addEventListener('resize', storyNavigation);
   nav.hidden = false;

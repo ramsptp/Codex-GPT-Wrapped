@@ -8,8 +8,8 @@ const sum = values => values.reduce((a, b) => a + b, 0);
 const fraction = (n, d) => d ? n / d : 0;
 const nextDay = date => new Date(Date.parse(date + 'T00:00:00Z') + DAY_MS).toISOString().slice(0, 10);
 const HOLIDAYS = {
-  '01-01': "New Year's Day", '01-26': 'Republic Day (India)', '02-14': "Valentine's Day",
-  '08-15': 'Independence Day (India)', '10-31': 'Halloween', '11-01': 'Kerala Piravi',
+  '01-01': "New Year's Day", '02-14': "Valentine's Day",
+  '10-31': 'Halloween',
   '12-25': 'Christmas Day', '12-31': "New Year's Eve",
 };
 

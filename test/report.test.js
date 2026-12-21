@@ -88,14 +88,14 @@ test('five revised themes, ten badges and open-license fonts are embedded', () =
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com|fonts\.googleapis\.com\/css/);
 });
 
-test('scroll reveals and chart effects play once, with exact final count and reduced-motion support', async () => {
+test('scroll reveals replay and chart effects play once, with exact final count and reduced-motion support', async () => {
   const script = await fs.readFile(new URL('../src/motion-client.js', import.meta.url), 'utf8');
   const observers = [];
   const frames = [];
   let reduce = false;
   const classes = () => {
     const values = new Set();
-    return { add: (...names) => names.forEach(name => values.add(name)), contains: name => values.has(name) };
+    return { toggle: (name, on) => on ? values.add(name) : values.delete(name), add: (...names) => names.forEach(name => values.add(name)), contains: name => values.has(name) };
   };
   const item = (data = {}) => ({ dataset: data, classList: classes(), closest: () => null, isConnected: true });
   const heading = item();
@@ -123,7 +123,10 @@ test('scroll reveals and chart effects play once, with exact final count and red
   assert.equal(counter.classList.contains('delay-1'), true);
   reveal.enter(heading);
   assert.equal(heading.classList.contains('in'), true);
-  assert.equal(reveal.items.has(heading), false);
+  reveal.callback([{ target: heading, isIntersecting: false }]);
+  assert.equal(heading.classList.contains('in'), false);
+  reveal.enter(heading);
+  assert.equal(heading.classList.contains('in'), true);
   effect.enter(graph);
   assert.equal(graph.classList.contains('grown'), true);
   effect.enter(counter);
@@ -283,6 +286,9 @@ test('report controls redraw the preview and request a local PNG download', asyn
   assert.equal(nodes.get('cost').hidden, false);
   assert.equal(nodes.get('chai').hidden, false);
   assert.equal(nodes.get('limits').hidden, false);
+  assert.match(nodes.get('cost-hero').children[0].textContent, /^\$/);
+  assert.match(nodes.get('chai-note').textContent, /INR/);
+  assert.match(nodes.get('water-title').textContent, /litres of water/);
   assert.equal(nodes.get('chai-rain').children.length, 14);
   const birthdayMonth = nodes.get('birthday-month');
   const birthdayDay = nodes.get('birthday-day');
