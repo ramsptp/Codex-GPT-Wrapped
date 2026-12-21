@@ -62,20 +62,13 @@ export function formatSummary(s, color = false) {
 }
 
 export function startProgress(stream) {
-  let files = 0, chats = 0, frame = 0;
-  const start = Date.now();
-  const draw = () => {
-    const elapsed = Math.floor((Date.now() - start) / 1000);
-    const counts = [files && number(files) + ' Codex files', chats && number(chats) + ' chats'].filter(Boolean);
-    const text = '  ' + '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'[frame++ % 10] + ' Reading history  ' + elapsed + 's  ' + counts.join(' · ');
-    stream.write('\r\x1b[2K' + text.slice(0, Math.max(1, (stream.columns || 80) - 1)));
-  };
+  const frames = '|/-\\';
+  let frame = 0;
+  const draw = () => stream.write('\r' + frames[frame++ % frames.length]);
   draw();
   const timer = setInterval(draw, 100);
   timer.unref();
   return {
-    file() { files++; },
-    chat() { chats++; },
-    stop() { clearInterval(timer); stream.write('\r\x1b[2K'); },
+    stop() { clearInterval(timer); stream.write('\r \r'); },
   };
 }

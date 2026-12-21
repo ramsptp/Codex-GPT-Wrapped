@@ -26,7 +26,7 @@ No global install required. Wrapped has zero runtime dependencies.
 
 ## Make your report
 
-The terminal shows elapsed time and scan counts as it reads your history. Use `--hide-projects` to anonymize project rankings before sharing your screen.
+A small spinner runs while Wrapped scans your files. Use `--hide-projects` to anonymize project rankings before sharing your screen.
 
 Run the CLI to see a terminal summary and open a standalone HTML report for the current year. It looks for local Codex history and conversation JSON files in the working directory. Either source works on its own.
 
@@ -74,6 +74,8 @@ Reports default to `~/.wrappedgpt/`. The Codex archive at `~/.wrappedgpt/archive
 | Node reports missing built-ins | Check `node --version` and upgrade to Node.js 22.15 or newer. |
 
 Run `npx wrappedgpt --help` for all options. To report a bug, use the [issue templates](https://github.com/ramsptp/Codex-GPT-Wrapped/issues/new/choose) and include only fictional or redacted examples.
+
+See the [changelog](CHANGELOG.md) for release notes.
 
 ## Contributing
 

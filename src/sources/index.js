@@ -24,8 +24,6 @@ export async function loadCodex(options = {}) {
         if (!previous || score(result) > score(previous)) sessions.set(result.id, result);
       } catch {
         unreadable++;
-      } finally {
-        options.onFile?.();
       }
     }
   }
