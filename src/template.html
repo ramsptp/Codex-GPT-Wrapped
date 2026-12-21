@@ -24,18 +24,13 @@
   <main id="report">
     <section id="intro" class="chapter hero">
       <div class="inner">
-      <div class="hero-story">
-        <p id="range" class="eyebrow date-stamp"></p>
-        <h1 id="title">Codex &amp; GPT Wrapped</h1>
-        <p id="intro-copy" class="lead"></p>
-        <a id="explore-link" class="button" href="#glance">Explore your year</a>
+        <p class="eyebrow date-stamp">Codex &amp; GPT Wrapped</p>
+        <h1 id="title">Your year with AI</h1>
+        <p id="range" class="lead"></p>
+        <p id="intro-copy" class="intro-summary"></p>
+        <p class="note">Generated locally from your history. No uploads or external resources.</p>
       </div>
-      <aside class="hero-note">
-        <div class="year-portrait" aria-hidden="true"><svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="3.5"><rect x="10" y="10" width="52" height="52" rx="11"/><path d="M23 25l11 10-11 10M39 45h12" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hero-year"></span></div>
-        <p class="eyebrow"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Local privacy</p>
-        <p>Generated on your machine by <code>npx wrappedcodex</code>. This page loads no external resources.</p>
-      </aside>
-      </div>
+      <a id="explore-link" class="scroll-hint" href="#started"><span aria-hidden="true">&darr;</span> <span id="explore-label" class="scroll-label">Scroll to unwrap</span></a>
     </section>
     <div id="empty" class="chapter" hidden><div class="inner">
       <h2>No activity for this selection</h2>
@@ -44,15 +39,15 @@
     <div id="chapters">
       <section id="started" class="chapter">
       <div class="inner">
-        <p class="eyebrow">All-time firsts</p>
-        <h2>Where it started</h2>
-        <div id="firsts" class="metric-grid"></div>
-        <p class="note">Based on the oldest history available to this tool.</p>
+        <p class="eyebrow">Where it started</p>
+        <div id="firsts" class="milestones"></div>
+        <p class="note">All-time milestones, based on the oldest history available.</p>
       </div>
     </section>
       <section id="glance" class="chapter">
       <div class="inner">
-        <h2>Your year at a glance</h2>
+        <p class="eyebrow">Your year at a glance</p>
+        <p id="glance-hero" class="story-stat"></p>
         <p id="pace" class="lead"></p>
         <div id="glance-grid" class="metric-grid"></div>
         <p class="note">Active time adds gaps of up to 30 minutes between messages; overlapping sessions can count separately.</p>
@@ -60,7 +55,7 @@
     </section>
       <section id="tokens" class="chapter accent">
       <div class="inner">
-        <h2>The big number</h2>
+        <p class="eyebrow">The big number</p>
         <div id="tokens-grid" class="metric-grid"></div>
         <p id="token-comparison" class="lead"></p>
         <p class="note">Codex totals come from recorded token usage. ChatGPT tokens are estimated at about four text characters per token. Internal reviews are shown separately.</p>
@@ -69,22 +64,36 @@
     </section>
       <section id="rhythm" class="chapter">
       <div class="inner">
-        <h2>Your rhythm</h2>
-        <div id="rhythm-grid" class="metric-grid"></div>
-        <figure>
-          <figcaption>Prompts by local hour</figcaption>
-          <div id="hour-chart"></div>
-        </figure>
-        <figure>
-          <figcaption>Weekday and weekend messages</figcaption>
-          <div id="week-chart"></div>
-        </figure>
+        <div class="story-side">
+          <p class="eyebrow">Your rhythm</p>
+          <p id="rhythm-hero" class="story-stat"></p>
+          <p id="rhythm-copy" class="lead"></p>
+          <div id="rhythm-grid" class="metric-grid"></div>
+        </div>
+        <div class="story-charts">
+          <figure>
+            <figcaption>Prompts by local hour</figcaption>
+            <div id="hour-chart"></div>
+          </figure>
+          <figure>
+            <figcaption>Weekday and weekend messages</figcaption>
+            <div id="week-chart"></div>
+          </figure>
+        </div>
       </div>
     </section>
       <section id="streak" class="chapter">
       <div class="inner">
-        <h2>Keeping the streak</h2>
+        <p class="eyebrow">Longest streak</p>
+        <p id="streak-hero" class="story-stat"></p>
+        <p id="streak-copy" class="lead"></p>
         <div id="streak-grid" class="metric-grid"></div>
+      </div>
+      </section>
+      <section id="calendar" class="chapter">
+      <div class="inner">
+        <p class="eyebrow">Your year in motion</p>
+        <h2>Little things add up.</h2>
         <figure>
           <figcaption>Messages by month</figcaption>
           <div id="month-chart"></div>
@@ -114,9 +123,10 @@
     </section>
       <section id="deep-work" class="chapter accent">
       <div class="inner">
-        <h2>Deep work</h2>
+        <p class="eyebrow">Deep work</p>
+        <p id="deep-work-hero" class="story-stat"></p>
+        <p id="deep-work-copy" class="lead"></p>
         <div id="deep-work-grid" class="metric-grid"></div>
-        <p id="deep-work-copy"></p>
       </div>
     </section>
       <section id="activity" class="chapter">
@@ -137,6 +147,9 @@
       </div>
     </section>
       <section id="footprint" class="chapter">
+        <div class="water-effect" aria-hidden="true">
+          <svg viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0 12 Q25 0 50 12 T100 12 T150 12 T200 12 T250 12 T300 12 T350 12 T400 12 V24 H0Z"/></svg>
+        </div>
       <div class="inner">
         <h2>Footprint, roughly</h2>
         <div id="footprint-grid" class="metric-grid"></div>

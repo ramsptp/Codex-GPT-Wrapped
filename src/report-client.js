@@ -24,11 +24,35 @@ const element = (tag, text, className) => {
 function metrics(id, rows) {
   const nodes = rows.map(([label, value, detail]) => {
     const dl = element('dl', null, 'metric');
-    dl.append(element('dt', label), element('dd', String(value)));
+    const text = String(value);
+    const dd = element('dd', text);
+    if (/^\d[\d,.]*(?:\s?(?:%|K|M|B|T|hr|min|days?))?$/.test(text)) {
+      dd.dataset.countTo = text;
+      dd.setAttribute('aria-label', text);
+    }
+    dl.append(element('dt', label), dd);
     if (detail) dl.append(element('small', detail, 'metric-detail'));
     return dl;
   });
   byId(id).replaceChildren(...nodes);
+}
+
+function storyStat(id, value, unit = '', animate = true) {
+  const text = String(value);
+  const main = element('span', text);
+  if (animate && /^\d[\d,.]*$/.test(text)) {
+    main.dataset.countTo = text;
+    main.setAttribute('aria-label', text);
+  }
+  const nodes = [main];
+  if (unit) nodes.push(element('small', unit));
+  byId(id).replaceChildren(...nodes);
+}
+
+function durationStat(id, milliseconds) {
+  const value = duration(milliseconds);
+  const space = value.lastIndexOf(' ');
+  storyStat(id, value.slice(0, space), value.slice(space + 1) === 'hr' ? 'hours' : 'minutes');
 }
 
 const namespace = 'http://www.w3.org/2000/svg';
@@ -94,6 +118,27 @@ function barChart(id, labels, values, title, { labelEvery = 1 } = {}) {
   byId(id).replaceChildren(svg, dataTable(labels, values));
 }
 
+function weekChart(weekday, weekend) {
+  const total = weekday + weekend;
+  if (!total) {
+    byId('week-chart').replaceChildren(element('p', 'No weekday or weekend activity.', 'note'));
+    return;
+  }
+  const weekdayWidth = weekday / total * 1000;
+  const svg = svgNode('svg', { viewBox: '0 0 1000 46', class: 'chart week-band', role: 'img',
+    'aria-label': 'Weekdays ' + percent(weekday / total) + ', weekends ' + percent(weekend / total) });
+  svg.append(svgNode('rect', { x: 0, y: 0, width: 1000, height: 46, class: 'rank-background' }));
+  if (weekday) svg.append(svgNode('rect', { x: 0, y: 0, width: weekdayWidth, height: 46, class: 'week-fill weekday-fill' }));
+  if (weekend) svg.append(svgNode('rect', { x: weekdayWidth, y: 0, width: 1000 - weekdayWidth, height: 46, class: 'week-fill weekend-fill' }));
+  const legend = element('div', null, 'week-legend');
+  for (const [label, value] of [['Weekdays', weekday], ['Weekends', weekend]]) {
+    const item = element('span');
+    item.append(element('strong', percent(value / total)), element('span', label));
+    legend.append(item);
+  }
+  byId('week-chart').replaceChildren(svg, legend, dataTable(['Weekdays', 'Weekends'], [weekday, weekend]));
+}
+
 function heatmap(activity, range) {
   const end = Date.parse(range.until + 'T00:00:00Z');
   const first = Math.max(Date.parse(range.since + 'T00:00:00Z'), end - 365 * 86400000);
@@ -132,19 +177,25 @@ function ranking(id, items) {
     byId(id).replaceChildren(element('p', 'No data available.', 'note'));
     return;
   }
-  const list = element('ol', null, 'rank-list');
   const max = Math.max(1, ...items.map(item => item.count));
-  for (const { name, count } of items) {
+  const list = element('ol', null, 'rank-list');
+  const more = element('ol', null, 'rank-list');
+  for (const [i, { name, count }] of items.entries()) {
     const row = element('li');
-    const meter = element('meter');
-    meter.min = 0;
-    meter.max = max;
-    meter.value = count;
-    meter.setAttribute('aria-label', name + ': ' + number(count));
-    row.append(element('span', name), element('strong', number(count)), meter);
-    list.append(row);
+    const caption = element('span', null, 'rank-name');
+    caption.append(element('small', String(i + 1).padStart(2, '0')), element('span', name));
+    const meter = svgNode('svg', { viewBox: '0 0 1000 10', preserveAspectRatio: 'none', class: 'rank-track', 'aria-hidden': 'true' });
+    meter.append(svgNode('rect', { x: 0, y: 0, width: 1000, height: 10, class: 'rank-background' }),
+      svgNode('rect', { x: 0, y: 0, width: Math.max(0, count / max * 1000), height: 10, class: 'rank-fill' }));
+    row.append(caption, element('strong', number(count)), meter);
+    (i < 5 ? list : more).append(row);
   }
-  byId(id).replaceChildren(list);
+  if (items.length <= 5) byId(id).replaceChildren(list);
+  else {
+    const details = element('details');
+    details.append(element('summary', 'Show ' + (items.length - 5) + ' more'), more);
+    byId(id).replaceChildren(list, details);
+  }
 }
 
 function render(source) {
@@ -155,15 +206,14 @@ function render(source) {
   const year = s.range.since.slice(0, 4) === s.range.until.slice(0, 4) ? s.range.since.slice(0, 4) : '';
   const sourceName = source === 'both' ? 'Codex & ChatGPT' : source === 'codex' ? 'Codex' : 'ChatGPT';
   set('brand-year', year);
-  set('hero-year', year || 'AI');
   byId('title').replaceChildren(element('span', year ? 'Your ' + year + ' with ' : 'Your year with '),
     element('span', sourceName, 'title-highlight'));
   set('range', dateText(s.range.since) + ' - ' + dateText(s.range.until));
   const empty = !s.daysActive && !t.sessions && !t.conversations && !t.agents && !t.internalReviews;
   set('intro-copy', empty ? 'No activity was available for this selection.' :
-    number(s.daysActive) + ' active days and ' + number(t.prompts) + ' prompts.');
-  byId('explore-link').href = empty ? '#coverage' : '#glance';
-  set('explore-link', empty ? 'View data coverage' : 'Explore your year');
+    number(s.daysActive) + ' active days. ' + number(t.prompts) + ' prompts.');
+  byId('explore-link').href = empty ? '#coverage' : (s.first.codex || s.first.chatgpt ? '#started' : '#glance');
+  set('explore-label', empty ? 'View data coverage' : 'Scroll to unwrap');
   visible('empty', empty);
   visible('chapters', !empty);
   set('empty-copy', source === 'chatgpt' ? 'No ChatGPT activity was available for these dates. Add an export to include your conversations.' :
@@ -171,18 +221,21 @@ function render(source) {
   visible('chatgpt-hint', chatgpt && !REPORT.coverage.chatgptFiles);
 
   const firsts = [];
-  if (codex && s.first.codex) firsts.push(['First Codex session', dateText(s.first.codex)]);
-  if (chatgpt && s.first.chatgpt) firsts.push(['First ChatGPT conversation', dateText(s.first.chatgpt)]);
-  if (year) {
-    for (const [name, first] of [['Codex', codex && s.first.codex], ['ChatGPT', chatgpt && s.first.chatgpt]]) {
-      const yearNumber = first ? Number(year) - Number(first.slice(0, 4)) + 1 : 0;
-      if (yearNumber > 0) firsts.push(['Calendar year using ' + name, number(yearNumber)]);
-    }
+  for (const [name, first] of [['Codex', codex && s.first.codex], ['ChatGPT', chatgpt && s.first.chatgpt]]) {
+    if (!first) continue;
+    const block = element('div', null, 'milestone');
+    block.append(element('p', 'First recorded ' + (name === 'Codex' ? 'Codex session' : 'ChatGPT conversation'), 'milestone-label'),
+      element('p', dateText(first), 'milestone-date'));
+    const yearNumber = year ? Number(year) - Number(first.slice(0, 4)) + 1 : 0;
+    if (yearNumber > 0) block.append(element('p', 'Calendar year ' + yearNumber + ' with ' + name, 'milestone-copy'));
+    firsts.push(block);
   }
-  metrics('firsts', firsts);
+  byId('firsts').replaceChildren(...firsts);
   visible('started', firsts.length > 0);
-  set('pace', s.oneDayIn ? 'You used AI about one day in ' + Math.max(1, Math.round(s.oneDayIn)) + '.' : 'A year of conversations, at your own pace.');
-  const glance = [['Active time', duration(t.activeMs)], ['Active days', number(s.daysActive)], ['Prompts', number(t.prompts)]];
+  durationStat('glance-hero', t.activeMs);
+  set('pace', 'Across ' + number(s.daysActive) + ' active days' + (s.oneDayIn ?
+    '. You used AI about one day in ' + Math.max(1, Math.round(s.oneDayIn)) + '.' : '.'));
+  const glance = [['Prompts', number(t.prompts)]];
   if (codex) glance.push(['Codex sessions', number(t.sessions)], ['Projects', number(t.projects)], ['Delegated sub-agents', number(t.agents)]);
   if (chatgpt) glance.push(['ChatGPT conversations', number(t.conversations)]);
   if (source === 'both') glance.push(['Days using both', number(s.bothDays)]);
@@ -204,12 +257,19 @@ function render(source) {
     ...(chatgpt ? [['Estimated input tokens', number(t.estimatedInputTokens)], ['Estimated output tokens', number(t.estimatedOutputTokens)]] : []),
   ]);
 
-  metrics('rhythm-grid', [['Favorite hour', hourText(s.favoriteHour)], ['Nights past midnight', number(s.lateNights)],
-    ['Nighttime prompt share', percent(s.nightShare)], ['Weekend message share', percent(s.weekendShare)]]);
+  const favorite = hourText(s.favoriteHour);
+  const [hour, period] = favorite.split(' ');
+  storyStat('rhythm-hero', hour, period ?? '', false);
+  set('rhythm-copy', s.favoriteHour == null ? 'There was no prompt timing data available.' :
+    'Your favorite hour. You were still at it past midnight on ' + number(s.lateNights) + ' nights.');
+  metrics('rhythm-grid', [['Nighttime prompt share', percent(s.nightShare)], ['Weekend message share', percent(s.weekendShare)]]);
   barChart('hour-chart', Array.from({ length: 24 }, (_, h) => hourText(h)), s.hours, 'Prompts by local hour', { labelEvery: 4 });
-  barChart('week-chart', ['Weekdays', 'Weekends'], [s.weekdayMessages, s.weekendMessages], 'Messages on weekdays and weekends');
-  metrics('streak-grid', [['Longest streak', number(s.longestStreak.days) + ' days'],
-    ['Busiest month', monthText(s.busiestMonth?.month)], ['Biggest day', s.busiestDay ? dateText(s.busiestDay.date) : 'Unavailable'],
+  weekChart(s.weekdayMessages, s.weekendMessages);
+  storyStat('streak-hero', number(s.longestStreak.days), s.longestStreak.days === 1 ? 'day in a row' : 'days in a row');
+  const streakEnd = s.longestStreak.end;
+  const streakStart = streakEnd && s.longestStreak.days ? new Date(Date.parse(streakEnd + 'T00:00:00Z') - (s.longestStreak.days - 1) * 86400000).toISOString().slice(0, 10) : null;
+  set('streak-copy', streakStart ? dateText(streakStart) + ' to ' + dateText(streakEnd) + ' without missing a day.' : 'No active-day streak in this range.');
+  metrics('streak-grid', [['Busiest month', monthText(s.busiestMonth?.month)], ['Biggest day', s.busiestDay ? dateText(s.busiestDay.date) : 'Unavailable'],
     ['Messages on biggest day', number(s.busiestDay?.messages)]]);
   const months = Object.entries(s.months);
   barChart('month-chart', months.map(([m]) => m), months.map(([, n]) => n), 'Messages per month', { labelEvery: Math.max(1, Math.ceil(months.length / 9)) });
@@ -225,10 +285,11 @@ function render(source) {
   ranking('projects-list', s.projects);
 
   const deep = s.longestSession;
-  metrics('deep-work-grid', [['Longest active session', deep ? duration(deep.durationMs) : 'Unavailable'],
-    ['Messages in that session', number(deep?.messages)],
+  if (deep) durationStat('deep-work-hero', deep.durationMs);
+  else storyStat('deep-work-hero', 'Unavailable', '', false);
+  metrics('deep-work-grid', [['Messages in that session', number(deep?.messages)],
     ...(codex ? [['Recorded Codex working time', duration(t.workMs)], ['Longest individual Codex turn', duration(t.longestTurnMs)]] : [])]);
-  set('deep-work-copy', deep ? 'The longest ' + (deep.source === 'chatgpt' ? 'ChatGPT conversation' : 'Codex session') + ' had activity starting on ' + dateText(deep.date) + ' within this range.' : 'Timing data was unavailable.');
+  set('deep-work-copy', deep ? 'Your longest ' + (deep.source === 'chatgpt' ? 'ChatGPT conversation' : 'Codex session') + ' had activity starting on ' + dateText(deep.date) + ' in this range.' : 'Timing data was unavailable.');
 
   const activityLabels = {
     CommandExecution: 'Commands executed', FileChange: 'File change records', ImageView: 'Images viewed',
@@ -288,6 +349,7 @@ function render(source) {
   set('coverage-copy', s.firstDate ? 'Available activity within this range runs from ' + dateText(s.firstDate) + ' to ' + dateText(s.lastDate) + '.' : 'No activity dates are available for this selection.');
   document.title = 'Your ' + (year ? year + ' ' : '') + sourceName + ' Wrapped';
   for (const button of document.querySelectorAll('[data-source]')) button.setAttribute('aria-pressed', String(button.dataset.source === source));
+  refreshMotion();
   refreshStoryNavigation();
 }
 
