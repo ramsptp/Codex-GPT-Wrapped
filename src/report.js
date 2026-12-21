@@ -5,6 +5,7 @@ import { THEMES, BADGES, STYLES, normalizeStyle, fontFaces, themeCss } from './t
 const TEMPLATE = new URL('./template.html', import.meta.url);
 const SCRIPT = new URL('./report-client.js', import.meta.url);
 const SHARE_SCRIPT = new URL('./share-client.js', import.meta.url);
+const MOTION_SCRIPT = new URL('./motion-client.js', import.meta.url);
 const CSS = new URL('./report.css', import.meta.url);
 
 export const REPO_URL = 'https://github.com/ramsptp/Codex-GPT-Wrapped';
@@ -24,12 +25,14 @@ export function buildReport(stats, { style = null } = {}) {
   const css = [fontFaces(), themeCss(), fs.readFileSync(CSS, 'utf8')].join('\n').replaceAll('\r\n', '\n');
   const client = fs.readFileSync(SCRIPT, 'utf8').replaceAll('\r\n', '\n');
   const share = fs.readFileSync(SHARE_SCRIPT, 'utf8').replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
+  const motion = fs.readFileSync(MOTION_SCRIPT, 'utf8').replaceAll('\r\n', '\n');
   const script = [
     'const REPORT = ' + safeJson(stats) + ';',
     'const THEMES = ' + safeJson(THEMES) + ';',
     'const BADGES = ' + safeJson(BADGES) + ';',
     'const REPORT_STYLE = ' + safeJson(normalizeStyle(style)) + ';',
     share,
+    motion,
     client,
   ].join('\n');
   const policy = [

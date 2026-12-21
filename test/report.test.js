@@ -76,7 +76,65 @@ test('five revised themes, ten badges and open-license fonts are embedded', () =
   assert.match(html, /scroll-snap-type: y proximity/);
   assert.match(html, /min-height: 100svh/);
   assert.match(html, /id="story-next"/);
+  assert.match(html, /\.motion-enabled \.reveal/);
+  assert.match(html, /prefers-reduced-motion: reduce/);
+  assert.match(html, /id="glance-hero"/);
+  assert.match(html, /id="rhythm-hero"/);
+  assert.match(html, /id="calendar"/);
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com|fonts\.googleapis\.com\/css/);
+});
+
+test('scroll reveals and chart effects play once, with exact final count and reduced-motion support', async () => {
+  const script = await fs.readFile(new URL('../src/motion-client.js', import.meta.url), 'utf8');
+  const observers = [];
+  const frames = [];
+  let reduce = false;
+  const classes = () => {
+    const values = new Set();
+    return { add: (...names) => names.forEach(name => values.add(name)), contains: name => values.has(name) };
+  };
+  const item = (data = {}) => ({ dataset: data, classList: classes(), closest: () => null, isConnected: true });
+  const heading = item();
+  const counter = item({ countTo: '3.8B' });
+  counter.textContent = '3.8B';
+  const graph = item();
+  const inner = { ...item(), children: [heading, counter, graph] };
+  const root = { classList: classes() };
+  class Observer {
+    constructor(callback) { this.callback = callback; this.items = new Set(); observers.push(this); }
+    observe(node) { this.items.add(node); }
+    unobserve(node) { this.items.delete(node); }
+    disconnect() { this.items.clear(); }
+    enter(node) { if (this.items.has(node)) this.callback([{ target: node, isIntersecting: true }], this); }
+  }
+  const context = {
+    window: { IntersectionObserver: Observer, matchMedia: () => ({ matches: reduce }),
+      requestAnimationFrame: callback => frames.push(callback) },
+    document: { documentElement: root, querySelectorAll: selector => selector === '.chapter .inner' ? [inner] : [counter, graph] },
+  };
+  runInNewContext(script + '\nrefreshMotion();', context);
+  const [reveal, effect] = observers;
+  assert.equal(root.classList.contains('motion-enabled'), true);
+  assert.equal(heading.classList.contains('reveal'), true);
+  assert.equal(counter.classList.contains('delay-1'), true);
+  reveal.enter(heading);
+  assert.equal(heading.classList.contains('in'), true);
+  assert.equal(reveal.items.has(heading), false);
+  effect.enter(graph);
+  assert.equal(graph.classList.contains('grown'), true);
+  effect.enter(counter);
+  assert.equal(counter.textContent, '0.0B');
+  frames.shift()(0);
+  frames.shift()(625);
+  assert.notEqual(counter.textContent, '3.8B');
+  frames.shift()(1250);
+  assert.equal(counter.textContent, '3.8B');
+  assert.equal(effect.items.has(counter), false);
+  effect.enter(counter);
+  assert.equal(frames.length, 0);
+  reduce = true;
+  runInNewContext('refreshMotion()', context);
+  assert.equal(observers.length, 2);
 });
 
 test('share-card drawing uses a six-metric allowlist and never paints private project values', async () => {

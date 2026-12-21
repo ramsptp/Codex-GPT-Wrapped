@@ -298,6 +298,8 @@ function initThemePicker() {
     button.type = 'button';
     button.dataset.themePick = id;
     button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', theme.name + ' theme');
+    button.title = theme.name;
     const swatch = element('span', null, 'swatch');
     swatch.setAttribute('aria-hidden', 'true');
     button.append(swatch, element('span', theme.name));
