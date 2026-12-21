@@ -1,61 +1,76 @@
 # Codex & GPT Wrapped
 
-Your year with Codex and ChatGPT, told through a local report and a shareable card.
+Turn your Codex sessions and ChatGPT conversations into a scrollable year in review and a shareable PNG.
 
 [![Tests](https://github.com/ramsptp/Codex-GPT-Wrapped/actions/workflows/test.yml/badge.svg)](https://github.com/ramsptp/Codex-GPT-Wrapped/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node.js 22.15 or newer](https://img.shields.io/badge/node-%E2%89%A522.15-43853d)
 
-**In development.** The planned launch command is:
+Once published on npm, run this with Node.js 22.15 or newer.
 
 ```sh
 npx wrappedcodex
 ```
 
-Requires Node.js 22.15 or newer. No runtime dependencies.
+**Before the first release**, download or clone this repository and run `node bin/cli.js` from its root. No install step or runtime dependencies. The examples below use the local command.
 
-## How it will work
+<p align="center">
+  <img src="docs/demo-terminal.png" width="31%" alt="Terminal card with a moon badge for The Night Shift">
+  <img src="docs/demo-zine.png" width="31%" alt="Risograph Zine card with bold blue type on cream paper">
+  <img src="docs/demo-precision.png" width="31%" alt="Precision card showing active time, days, prompts, sessions, tokens and streak">
+</p>
 
-Wrapped will read local Codex history and a ChatGPT data export to calculate your yearly activity, token usage, habits and personality. ChatGPT token counts will be estimates.
+*One fictional year in Terminal, Risograph Zine and Precision. Blueprint and Phosphor are also available.*
 
-A standalone HTML report and a PNG share card will be generated on your computer.
+## Make your report
 
-For ChatGPT, request an export from Settings > Data controls > Export data.
+Run the CLI to see a terminal summary and open a standalone HTML report for the current year. It looks for local Codex history and conversation JSON files in the working directory. Either source works on its own.
 
-## Development
-
-```sh
-npm test
-node bin/cli.js --help
-```
-
-The CLI produces a terminal summary and standalone interactive HTML report, with an aggregate JSON option. The Codex reader handles raw and zstd-compressed rollouts, plus optional read-only SQLite activity aggregates. The ChatGPT reader accepts conversation JSON, split exports and ZIP or ZIP64 archives, and follows the selected branch while estimating tokens from text length.
-
-The report presents full-screen, scrollable chapters in five selectable styles (Precision, Terminal, Blueprint, Risograph Zine and Phosphor), with staggered reveals, animated numbers and charts, ten illustrated personality badges, and a downloadable 1080 x 1350 PNG share card. Motion respects the browser's reduced-motion setting. Optional name and photo fields stay in the open report page. All fonts and artwork are embedded locally.
+To include ChatGPT, request an export from **Settings → Data controls → Export data**. Save the ZIP locally and pass its path directly. An extracted folder or conversations JSON file also works.
 
 ```sh
-node bin/cli.js --year 2026 --chatgpt /path/to/export.zip
-node bin/cli.js --out wrapped.html --no-open
-node bin/cli.js --style phosphor
-node bin/cli.js --json --hide-projects --no-archive --no-words
-node bin/cli.js save
+node bin/cli.js --chatgpt "/path/to/export.zip"
+node bin/cli.js --year 2026 --style terminal
+node bin/cli.js --since 2026-01-01 --until 2026-03-31 --out quarter.html --no-open
 ```
 
-Codex internal guardian reviews are listed separately from human sessions and delegated sub-agents. Active time sums gaps of at most 30 minutes between messages in each conversation or session. Parallel sessions can overlap.
+Scroll or use the arrow keys to explore. Switch between **Both**, **Codex** and **ChatGPT** to compare your busiest days, late nights, streaks and favorite models. The theme picker remembers your choice when browser storage is available. Use `--style precision|terminal|blueprint|zine|phosphor` to choose a starting theme.
 
-The local Codex archive keeps per-session daily counts and hashed identifiers so older records can survive cleanup. It omits full project paths and conversation text. Use `--no-archive` to disable archive access.
-
-The report includes an illustrative API list-price equivalent with coverage, cache-read discounts, chai and other comparisons, observed Codex quota-window exhaustion, and word-count-based habits. The pricing snapshot is bundled locally and excludes unknown models and unobserved usage. No actual billing data is accessed. Quota counts depend on available telemetry and deduplicate repeated snapshots of the same reset window. Birthday inputs remain in the open report page.
+At the share card, optionally add a name or photo, check **Hide footer** to remove the command and GitHub link, then select **Download PNG**. The 1080 × 1350 card includes your personality and six stats. It leaves out project names, chat titles and messages.
 
 ## Privacy
 
-The tool will retain aggregate counts and avoid collecting prompt text, replies, code or credentials. It will read history locally without modifying the original files. The report will load no external resources, and the share card will omit conversation titles and project names.
+The CLI processes history locally. The report embeds its fonts, artwork and scripts so you can open it offline. Installing through npm requires a package download. External links open only when you follow them.
 
-## Contributing
+**Share the PNG and keep the HTML and JSON private.** They can include project folder names, activity dates and usage patterns. The optional photo, name and birthday stay in the open page unless you include the name or photo in an exported card.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Use synthetic data for issues, tests and screenshots.
+- `--hide-projects` replaces project names with labels such as Project A.
+- `--no-words` skips word and phrase counts.
+- `--no-archive` skips reading and updating the local Codex archive.
+- `--json` writes aggregate statistics to stdout instead of generating HTML.
+
+Reports default to `~/.wrappedcodex/`. The Codex archive at `~/.wrappedcodex/archive.json` stores daily counts and hashed identifiers so activity can survive local history cleanup. It omits raw conversations and full project paths. Run `node bin/cli.js save` to update only the archive.
+
+## Reading the numbers
+
+- **Active time** adds gaps of up to 30 minutes within a session or conversation. Parallel sessions can overlap.
+- **Tokens** use recorded Codex usage and a rough estimate of one token per four characters of visible ChatGPT text. ChatGPT follows the selected conversation branch. Internal Codex reviews appear separately.
+- **API cost** estimates what supported usage would cost at bundled list prices. It accounts for cached input where available. Open the calculation notes for pricing coverage and the chai conversion. Wrapped has no access to your bill.
+- **Usage limits** count distinct observed quota windows that reached 100%. Missing records can leave gaps.
+- **Footprint** compares two published scenarios from other AI systems. The report links to the assumptions behind the range.
 
 ## Troubleshooting
 
-If the CLI does not run, check your Node.js version with `node --version`. During development, consult the CLI help for currently implemented options.
+| Problem | What to try |
+| --- | --- |
+| No Codex activity | Check the year and pass `--codex-dir "/path/to/.codex"` pointing to the folder containing `sessions` or `archived_sessions`. |
+| ChatGPT is empty | Pass the ZIP explicitly with `--chatgpt` and check that the export contains conversations JSON for the selected dates. |
+| Browser did not open | Run with `--no-open` and open the HTML path printed in the terminal. |
+| Output path rejected | Choose a filename ending in `.html` outside your history and export folders. |
+| Node reports missing built-ins | Check `node --version` and upgrade to Node.js 22.15 or newer. |
 
-Independent project by ramsptp, unaffiliated with OpenAI. Released under the [MIT License](LICENSE).
+Run `node bin/cli.js --help` for all options. To report a bug, use the [issue templates](https://github.com/ramsptp/Codex-GPT-Wrapped/issues/new/choose) and include only fictional or redacted examples.
+
+## Contributing
+
+Run `npm test` and see [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [MIT](LICENSE). Independent project by ramsptp, unaffiliated with OpenAI.
