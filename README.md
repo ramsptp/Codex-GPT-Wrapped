@@ -44,6 +44,8 @@ Codex internal guardian reviews are listed separately from human sessions and de
 
 The local Codex archive keeps per-session daily counts and hashed identifiers so older records can survive cleanup. It omits full project paths and conversation text. Use `--no-archive` to disable archive access.
 
+The report includes an illustrative API list-price equivalent with coverage, cache-read discounts, chai and other comparisons, observed Codex quota-window exhaustion, and word-count-based habits. The pricing snapshot is bundled locally and excludes unknown models and unobserved usage. No actual billing data is accessed. Quota counts depend on available telemetry and deduplicate repeated snapshots of the same reset window. Birthday inputs remain in the open report page.
+
 ## Privacy
 
 The tool will retain aggregate counts and avoid collecting prompt text, replies, code or credentials. It will read history locally without modifying the original files. The report will load no external resources, and the share card will omit conversation titles and project names.

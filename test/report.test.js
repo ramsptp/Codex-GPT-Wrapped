@@ -73,7 +73,8 @@ test('five revised themes, ten badges and open-license fonts are embedded', () =
   assert.match(html, /const REPORT_STYLE = "phosphor"/);
   for (const theme of STYLES) assert.match(html, new RegExp('\\[data-theme="' + theme + '"\\]'));
   assert.match(html, /id="share-canvas" width="1080" height="1350"/);
-  assert.match(html, /scroll-snap-type: y proximity/);
+  assert.match(html, /scroll-snap-type: y mandatory/);
+  assert.match(html, /scroll-snap-stop: always/);
   assert.match(html, /min-height: 100svh/);
   assert.match(html, /id="story-next"/);
   assert.match(html, /\.motion-enabled \.reveal/);
@@ -81,6 +82,9 @@ test('five revised themes, ten badges and open-license fonts are embedded', () =
   assert.match(html, /id="glance-hero"/);
   assert.match(html, /id="rhythm-hero"/);
   assert.match(html, /id="calendar"/);
+  for (const id of ['cost', 'chai', 'limits', 'habits', 'comparisons', 'birthday-month', 'outro-title'])
+    assert.match(html, new RegExp('id="' + id + '"'));
+  assert.match(html, /class="repo-link"/);
   assert.doesNotMatch(html, /cdn\.tailwindcss\.com|fonts\.googleapis\.com\/css/);
 });
 
@@ -202,11 +206,14 @@ test('report controls redraw the preview and request a local PNG download', asyn
   const stats = computeStats(mergeSources({ sessions: [{
     id: 'codex', startedAt: timestamp, days: { '2026-07-01': {
       prompts: 3, replies: 2, responses: 2, tokens: { total_tokens: 1200 },
+      apiCostUsd: 100, apiPricedTokens: 1200, apiCacheSavedUsd: 12, rateLimitSamples: 3,
+      limitHits: { ['a'.repeat(64)]: 300 },
       timestamps: [timestamp, timestamp + 60000],
     } },
   }] }, { conversations: [{
     id: 'chat', startedAt: timestamp, days: { '2026-07-01': {
       prompts: 2, replies: 2, responses: 2, estimatedInputTokens: 30, estimatedOutputTokens: 50,
+      apiCostUsd: .1, apiPricedTokens: 80,
       timestamps: [timestamp, timestamp + 120000],
     } },
   }] }), range);
@@ -273,6 +280,17 @@ test('report controls redraw the preview and request a local PNG download', asyn
   const canvas = nodes.get('share-canvas');
   assert.match(canvas.attributes['aria-label'], /Codex & GPT/);
   assert.equal(nodes.get('download-card').disabled, false);
+  assert.equal(nodes.get('cost').hidden, false);
+  assert.equal(nodes.get('chai').hidden, false);
+  assert.equal(nodes.get('limits').hidden, false);
+  assert.equal(nodes.get('chai-rain').children.length, 14);
+  const birthdayMonth = nodes.get('birthday-month');
+  const birthdayDay = nodes.get('birthday-day');
+  birthdayMonth.value = '07';
+  birthdayMonth.handlers.change();
+  birthdayDay.value = '01';
+  birthdayDay.handlers.change();
+  assert.match(nodes.get('birthday-result').textContent, /birthday with AI/);
   assert.equal(nodes.get('story-prev').disabled, true);
   assert.match(nodes.get('story-position').textContent, /^1 \/ /);
   nodes.get('story-next').handlers.click();
@@ -285,6 +303,8 @@ test('report controls redraw the preview and request a local PNG download', asyn
   await settle();
   assert.match(canvas.attributes['aria-label'], /ChatGPT/);
   assert.equal(nodes.get('projects').hidden, true);
+  assert.equal(nodes.get('limits').hidden, true);
+  assert.equal(nodes.get('cost').hidden, false);
   const theme = nodes.get('theme-picker').children.find(button => button.dataset.themePick === 'phosphor');
   theme.handlers.click();
   await settle();

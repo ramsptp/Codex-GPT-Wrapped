@@ -80,7 +80,7 @@ function refreshMotion() {
       if (!item.classList.contains('in')) revealObserver.observe(item);
     }
   }
-  for (const item of document.querySelectorAll('[data-count-to], .chart, .rank-list, #footprint')) {
+  for (const item of document.querySelectorAll('[data-count-to], .chart, .rank-list, #footprint, #chai, #limits')) {
     if (item.closest('[hidden]') || item.classList.contains('counted') || item.classList.contains('grown')) continue;
     effectObserver.observe(item);
   }

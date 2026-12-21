@@ -55,6 +55,164 @@ function durationStat(id, milliseconds) {
   storyStat(id, value.slice(0, space), value.slice(space + 1) === 'hr' ? 'hours' : 'minutes');
 }
 
+function usd(value) {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: value >= 100 ? 0 : 2 }).format(value);
+}
+
+function dayOption(value, label) {
+  const option = element('option', label);
+  option.value = value;
+  return option;
+}
+
+function updateBirthday(stats) {
+  const month = byId('birthday-month').value;
+  const day = byId('birthday-day').value;
+  if (!month || !day || !stats) { set('birthday-result', ''); return; }
+  const suffix = '-' + month + '-' + day;
+  const entries = Object.entries(stats.activity).filter(([date]) => date.endsWith(suffix));
+  const messages = entries.reduce((sum, [, count]) => sum + count, 0);
+  if (entries.length) set('birthday-result', 'You spent your birthday with AI: ' + number(messages) + ' messages. Happy birthday from both of us.');
+  else {
+    const year = Number(stats.range.since.slice(0, 4));
+    const lastYear = Number(stats.range.until.slice(0, 4));
+    let covered = false;
+    for (let y = year; y <= lastYear; y++) {
+      const date = String(y).padStart(4, '0') + suffix;
+      const ms = Date.parse(date + 'T00:00:00Z');
+      if (Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === date &&
+          date >= stats.range.since && date <= stats.range.until &&
+          date >= (stats.firstDate ?? stats.range.since) && date <= (stats.lastDate ?? stats.range.until)) covered = true;
+    }
+    set('birthday-result', covered ? 'No recorded birthday messages. Enjoy the cake.' : 'Your birthday falls outside the available activity period.');
+  }
+}
+
+function initBirthday() {
+  const month = byId('birthday-month');
+  const day = byId('birthday-day');
+  for (let i = 1; i <= 12; i++) {
+    const label = new Date(Date.UTC(2024, i - 1, 1)).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+    month.append(dayOption(String(i).padStart(2, '0'), label));
+  }
+  month.addEventListener('change', () => {
+    const selected = Number(month.value);
+    const options = [dayOption('', 'Choose day')];
+    const days = selected ? new Date(Date.UTC(2024, selected, 0)).getUTCDate() : 0;
+    for (let i = 1; i <= days; i++) options.push(dayOption(String(i).padStart(2, '0'), String(i)));
+    day.replaceChildren(...options);
+    day.value = '';
+    day.disabled = !selected;
+    updateBirthday(currentStats);
+  });
+  day.addEventListener('change', () => updateBirthday(currentStats));
+}
+
+function makeChaiCups() {
+  const cups = [];
+  for (let i = 0; i < 14; i++) {
+    const cup = element('span', null, 'chai-cup cup-' + i);
+    const svg = svgNode('svg', { viewBox: '0 0 32 40', 'aria-hidden': 'true' });
+    svg.append(
+      svgNode('path', { d: 'M10 3q-2 3 0 5M16 1q-2 4 0 7M22 3q-2 3 0 5', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round' }),
+      svgNode('path', { d: 'M5 12h22l-3 25H8Z', class: 'chai-glass', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linejoin': 'round' }),
+      svgNode('path', { d: 'M7 18h18l-2 17H9Z', fill: '#b97638' }),
+    );
+    cup.append(svg);
+    cups.push(cup);
+  }
+  byId('chai-rain').replaceChildren(...cups);
+}
+
+function renderExtras(s, codex, chatgpt, year) {
+  const t = s.totals;
+  const f = s.fun;
+  const holidays = f.holidays ?? [];
+  metrics('holiday-grid', holidays.map(h => [h.name, number(h.messages) + ' messages', dateText(h.date)]));
+  set('holiday-copy', holidays.length ? 'You made time for AI on ' + number(holidays.length) + ' of these marked calendar days.' :
+    'No recorded activity on the marked holidays in this range.');
+  updateBirthday(s);
+
+  const limits = s.limits;
+  visible('limits', codex && limits.samples > 0);
+  if (codex && limits.samples) {
+    const n = limits.exhaustedWindows;
+    storyStat('limits-hero', number(n), n === 1 ? 'exhausted window' : 'exhausted windows');
+    byId('limits').dataset.exhausted = String(n > 0);
+    set('limits-copy', n ? 'You kept going until the quota had other plans.' : 'No exhausted quota windows appeared in the available snapshots.');
+    metrics('limits-grid', limits.byDuration.map(w => [
+      w.minutes % 1440 === 0 ? number(w.minutes / 1440) + '-day window' :
+        w.minutes % 60 === 0 ? number(w.minutes / 60) + '-hour window' : number(w.minutes) + '-minute window',
+      number(w.count),
+    ]));
+    set('limits-note', 'Based on ' + number(limits.samples) + ' recorded quota snapshots. Repeated readings of the same reset window count once. Unrecorded exhaustion events are unavailable.');
+  }
+
+  const cost = s.costs;
+  const showCost = cost.codex.pricedTokens + cost.chatgpt.pricedTokens > 0;
+  visible('cost', showCost);
+  visible('chai', showCost && cost.chaiCups >= 1);
+  if (showCost) {
+    const sum = cost.usd >= 100 ? number(cost.usd) : cost.usd.toFixed(2);
+    storyStat('cost-hero', sum, 'USD');
+    set('cost-copy', 'Approximate standard-rate API cost for the tokens we could price. Your actual subscription or API charges may differ.');
+    const rows = [];
+    if (codex && cost.codex.pricedTokens) rows.push(['Codex token estimate', usd(cost.codex.usd), 'Recorded token quantities']);
+    if (chatgpt && cost.chatgpt.pricedTokens) rows.push(['ChatGPT text estimate', usd(cost.chatgpt.usd), 'Estimated visible text only']);
+    if (codex && cost.codex.cacheSavedUsd > 0) rows.push(['Cache read discount', usd(cost.codex.cacheSavedUsd), 'Compared with uncached input']);
+    if (codex && cost.review.totalTokens) rows.push(['Internal review estimate',
+      cost.review.pricedTokens ? usd(cost.review.usd) : 'Unavailable',
+      cost.review.pricedTokens ? 'Separate from the headline' : 'No published matching model rate']);
+    metrics('cost-grid', rows);
+    const sections = [];
+    if (codex && cost.codex.totalTokens) sections.push('Codex: ' + percent(cost.codex.pricedTokens / cost.codex.totalTokens) + ' of recorded tokens priced.');
+    if (chatgpt && cost.chatgpt.totalTokens) sections.push('ChatGPT: ' + percent(cost.chatgpt.pricedTokens / cost.chatgpt.totalTokens) + ' of estimated text tokens priced.');
+    if (codex && cost.review.totalTokens) sections.push('Internal review: ' + percent(cost.review.pricedTokens / cost.review.totalTokens) + ' priced separately.');
+    set('price-coverage', sections.join(' ') + ' Unpriced models or missing token breakdowns are excluded.');
+    set('price-date', dateText(cost.checked));
+    byId('price-link').href = cost.pricingUrl;
+    if (cost.chaiCups >= 1) {
+      storyStat('chai-hero', number(cost.chaiCups), 'cups of chai');
+      set('chai-copy', 'At two cups every day, that would last about ' + number(Math.round(cost.chaiCups / 2)) + ' days. The chaiwala is still waiting.');
+      metrics('chai-grid', [['Approximate rupees', 'INR ' + number(cost.rupees)], ['Biryanis', number(cost.biryanis), 'At INR 150 each'],
+        ['Movie tickets', number(cost.movieTickets), 'At INR 200 each']]);
+      set('chai-note', 'Illustration only: INR ' + cost.chai.priceInr + ' per chai and INR ' + cost.chai.inrPerUsd + ' per USD, dated ' + dateText(cost.chai.rateDate) + '. Local prices vary.');
+      byId('chai-rate-link').href = cost.chai.rateUrl;
+      makeChaiCups();
+    }
+  }
+
+  visible('habits', !!s.words);
+  if (s.words) {
+    const w = s.words;
+    storyStat('habits-hero', number(w.absolutelyRight), w.absolutelyRight === 1 ? 'time' : 'times');
+    set('habits-copy', w.absolutelyRight ? 'That is how often the assistant said you were absolutely right.' : 'No recorded replies used that exact phrase. It had other ways to agree with you.');
+    metrics('habits-grid', [
+      ['Just said "go on"', number(w.goOn), 'Includes yes, okay, and continue.'],
+      ['Still broken', number(w.stillBroken), 'Prompts with trouble-shooting phrases.'],
+      ['ALL CAPS prompts', number(w.yells), 'The keyboard heard you.'],
+      ['Swear words', number(w.swears), w.swears ? 'Debugging can be a journey.' : 'Remarkably civil.'],
+      ...(codex ? [['Interrupted turns', number(t.interruptions), 'You had a better idea.']] : []),
+      ...(chatgpt ? [['Regenerations and edits', number(t.regenerations + t.edits), 'One more version, please.']] : []),
+    ]);
+  }
+  storyStat('movies-hero', number(f.movies), 'movies');
+  set('movies-copy', 'At two hours per movie, that is what your recorded active time could have fit.');
+  const comparisons = [
+    ['Longest break', number(f.longestBreak.days) + ' days', 'Between recorded active days'],
+    ...(codex ? [['Shell tool calls', number(f.shellCalls)],
+      ['Codex working time', duration(t.workMs)], ['Internal reviews', number(t.internalReviews)],
+      ['Delegated sub-agents', number(t.agents)],
+      ['Context compactions', number(s.activities.ContextCompaction ?? 0)]] : []),
+  ];
+  if (s.words) comparisons.push(['Words typed', number(s.words.total)],
+    ['Words written by AI', number(s.words.assistantWords)],
+    ['80,000-word novels typed', (f.novelsTyped ?? 0).toFixed(1)]);
+  metrics('comparisons-grid', comparisons);
+  set('comparisons-note', 'Active time adds short gaps between messages. Parallel sessions can overlap. Word and movie comparisons are illustrative.');
+  set('outro-title', year ? "That's your " + year + ', wrapped.' : "That's your year, wrapped.");
+}
+
 const namespace = 'http://www.w3.org/2000/svg';
 function svgNode(tag, attributes = {}, text = null) {
   const node = document.createElementNS(namespace, tag);
@@ -336,6 +494,7 @@ function render(source) {
   set('personality-name', s.personality.name);
   set('personality-reason', s.personality.reason);
   currentStats = s;
+  renderExtras(s, codex, chatgpt, year);
   void refreshCard();
 
   const c = s.coverage;
@@ -398,6 +557,7 @@ function initStoryNavigation() {
 for (const button of document.querySelectorAll('[data-source]')) button.addEventListener('click', () => render(button.dataset.source));
 initThemePicker();
 initShareCard();
+initBirthday();
 initStoryNavigation();
 const hasCodex = REPORT.totals.sessions || REPORT.totals.agents || REPORT.totals.internalReviews;
 const hasChatGPT = REPORT.totals.conversations;

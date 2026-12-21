@@ -104,6 +104,23 @@
         </figure>
       </div>
     </section>
+      <section id="days-off" class="chapter">
+        <div class="inner">
+          <p class="eyebrow">Days off?</p>
+          <h2>Some days are supposed to be holidays.</h2>
+          <div id="holiday-grid" class="metric-grid"></div>
+          <p id="holiday-copy" class="lead"></p>
+          <div class="birthday-check">
+            <h3>Did you spend your birthday with AI?</h3>
+            <label for="birthday-month">Month</label>
+            <select id="birthday-month"><option value="">Choose month</option></select>
+            <label for="birthday-day">Day</label>
+            <select id="birthday-day" disabled><option value="">Choose day</option></select>
+            <p id="birthday-result" role="status" aria-live="polite"></p>
+            <p class="note">Your selection stays in this open page.</p>
+          </div>
+        </div>
+      </section>
       <section id="favorites" class="chapter">
       <div class="inner">
         <h2>Your favorites</h2>
@@ -139,6 +156,49 @@
         </div>
       </div>
     </section>
+      <section id="limits" class="chapter">
+        <div class="inner limit-layout">
+          <div class="story-side">
+            <p class="eyebrow">Running on empty</p>
+            <p id="limits-hero" class="story-stat"></p>
+            <p id="limits-copy" class="lead"></p>
+            <div id="limits-grid" class="metric-grid"></div>
+            <p id="limits-note" class="note"></p>
+          </div>
+          <div class="battery-illustration" aria-hidden="true">
+            <svg viewBox="0 0 180 116" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="22" width="146" height="72" rx="10" stroke="currentColor" stroke-width="5"/>
+              <path d="M154 42h12a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5h-12" stroke="currentColor" stroke-width="5"/>
+              <rect class="battery-bar" x="19" y="33" width="124" height="50" rx="4"/>
+              <path d="M88 42L67 62h17l-7 14 24-24H84l4-10Z" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+      <section id="cost" class="chapter">
+        <div class="inner">
+          <p class="eyebrow">Good thing this isn't a bill</p>
+          <p id="cost-hero" class="story-stat"></p>
+          <p id="cost-copy" class="lead"></p>
+          <div id="cost-grid" class="metric-grid"></div>
+          <details>
+            <summary>How the hypothetical bill is estimated</summary>
+            <p id="price-coverage"></p>
+            <p>Codex uses recorded input, cached input, cache-write, and output tokens at standard list rates. ChatGPT uses visible text estimates, so its figures omit repeated context, hidden reasoning, and other unobserved work. Internal Codex reviews are listed separately. Tool charges, taxes, and special processing tiers are excluded.</p>
+            <p><a id="price-link" target="_blank" rel="noopener noreferrer">Published OpenAI API prices</a>. Prices checked <span id="price-date"></span>.</p>
+          </details>
+        </div>
+      </section>
+      <section id="chai" class="chapter">
+        <div id="chai-rain" class="chai-rain" aria-hidden="true"></div>
+        <div class="inner">
+          <p class="eyebrow">The chaiwala would like a word</p>
+          <p id="chai-hero" class="story-stat"></p>
+          <p id="chai-copy" class="lead"></p>
+          <div id="chai-grid" class="metric-grid"></div>
+          <p class="note"><span id="chai-note"></span> <a id="chai-rate-link" target="_blank" rel="noopener noreferrer">Exchange-rate reference</a>.</p>
+        </div>
+      </section>
       <section id="manners" class="chapter">
       <div class="inner">
         <h2>Mind your manners</h2>
@@ -146,6 +206,24 @@
         <div id="manners-grid" class="metric-grid"></div>
       </div>
     </section>
+      <section id="habits" class="chapter">
+        <div class="inner">
+          <p class="eyebrow">Your relationship with AI</p>
+          <h2 id="habits-title">You're absolutely right.</h2>
+          <p id="habits-hero" class="story-stat"></p>
+          <p id="habits-copy" class="lead"></p>
+          <div id="habits-grid" class="metric-grid"></div>
+        </div>
+      </section>
+      <section id="comparisons" class="chapter">
+        <div class="inner">
+          <p class="eyebrow">A different way of looking at it</p>
+          <p id="movies-hero" class="story-stat"></p>
+          <p id="movies-copy" class="lead"></p>
+          <div id="comparisons-grid" class="metric-grid"></div>
+          <p id="comparisons-note" class="note"></p>
+        </div>
+      </section>
       <section id="footprint" class="chapter">
         <div class="water-effect" aria-hidden="true">
           <svg viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0 12 Q25 0 50 12 T100 12 T150 12 T200 12 T250 12 T300 12 T350 12 T400 12 V24 H0Z"/></svg>
@@ -200,10 +278,16 @@
     </section>
     <section id="outro" class="chapter">
       <div class="inner">
-      <h2>See you next year.</h2>
-      <p>Thanks for making this part of your year.</p>
-      <a class="button" href="https://github.com/ramsptp/Codex-GPT-Wrapped" target="_blank" rel="noopener noreferrer">Star it on GitHub</a>
-      <p class="note">Independent project by ramsptp, unaffiliated with OpenAI.</p>
+        <p class="eyebrow">That's a wrap</p>
+        <h2 id="outro-title">That's your year, wrapped.</h2>
+        <p class="lead">Every late night, every little fix, every "one more prompt". Here's to whatever you build next.</p>
+        <p class="note">Keep next year's history safe with <code>npx wrappedcodex save</code>.</p>
+        <a class="repo-link" href="https://github.com/ramsptp/Codex-GPT-Wrapped" target="_blank" rel="noopener noreferrer">
+          <svg class="repo-star" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.3 3 6.1 6.7 1-4.8 4.7 1.1 6.6-6-3.2-6 3.2 1.1-6.6-4.8-4.7 6.7-1z"/></svg>
+          <span class="repo-text"><strong>Codex &amp; GPT Wrapped</strong><span>Made for people who build. Star it on GitHub.</span></span>
+          <span class="repo-url">github.com/ramsptp/Codex-GPT-Wrapped <span aria-hidden="true">&nearr;</span></span>
+        </a>
+        <p class="note outro-footer">Independent project by ramsptp, unaffiliated with OpenAI. Everything stayed on your computer.</p>
       </div>
     </section>
   </main>

@@ -1,5 +1,7 @@
 import { readLines } from './lines.js';
 import { countWords, countAssistantWords, emptyWords, addWords } from '../words.js';
+import { addPrice } from '../prices.js';
+import { rateLimitSnapshot } from '../rate-limits.js';
 
 const TOKEN_FIELDS = ['input_tokens', 'cached_input_tokens', 'cache_write_input_tokens',
   'output_tokens', 'reasoning_output_tokens', 'total_tokens'];
@@ -52,7 +54,7 @@ function newDay() {
     prompts: 0, replies: 0, responses: 0, interruptions: 0, turns: 0, workMs: 0,
     longestTurnMs: 0, words: emptyWords(), hours: Array(24).fill(0), tools: Object.create(null),
     activities: Object.create(null), models: Object.create(null), efforts: Object.create(null),
-    tokens: usage(), timestamps: [],
+    tokens: usage(), timestamps: [], rateLimitSamples: 0, limitHits: Object.create(null),
   };
 }
 
@@ -64,6 +66,8 @@ export async function readCodexSession(file, { words = true, maxLineBytes } = {}
   const items = new Set();
   const turns = new Set();
   const fallback = new Map();
+  const compactionCounts = new Map();
+  const compactionIds = new Set();
   let previous = usage();
   let model = 'unknown';
   let effort = 'unknown';
@@ -101,11 +105,20 @@ export async function readCodexSession(file, { words = true, maxLineBytes } = {}
       }
       session.tokenSource = 'responses';
       const totals = usage(p.usage);
+      const responseModel = label(p.model ?? model);
       accumulate(day().tokens, totals);
+      addPrice(day(), responseModel, totals);
       day().responses++;
-      increment(day().models, label(p.model ?? model), totals.total_tokens);
+      increment(day().models, responseModel, totals.total_tokens);
       increment(day().efforts, effort);
     } else if (record.type === 'event_msg' && p.type === 'token_count') {
+      if (!session.subagent && !session.internalReview) {
+        const limit = rateLimitSnapshot(p.rate_limits);
+        if (limit.observed) {
+          day().rateLimitSamples++;
+          Object.assign(day().limitHits, limit.hits);
+        }
+      }
       const total = p.info?.total_token_usage;
       let delta;
       if (total) {
@@ -118,10 +131,15 @@ export async function readCodexSession(file, { words = true, maxLineBytes } = {}
       if (delta && delta.total_tokens) {
         const entry = fallback.get(date) ?? { tokens: usage(), responses: 0, models: Object.create(null) };
         accumulate(entry.tokens, delta);
+        addPrice(entry, model, delta, { allowLong: false });
         entry.responses++;
         increment(entry.models, model, delta.total_tokens);
         fallback.set(date, entry);
       }
+    } else if (record.type === 'response_item' && p.type === 'compaction') {
+      if (p.id && compactionIds.has(p.id)) continue;
+      if (p.id) compactionIds.add(p.id);
+      compactionCounts.set(date, (compactionCounts.get(date) ?? 0) + 1);
     } else if (record.type === 'response_item' && p.type === 'message') {
       if (p.role === 'user' && !session.subagent) {
         const parts = promptParts(p.content);
@@ -163,6 +181,10 @@ export async function readCodexSession(file, { words = true, maxLineBytes } = {}
       const day = session.days[date] ??= newDay();
       Object.assign(day, entry);
     }
+  }
+  for (const [date, count] of compactionCounts) {
+    const day = session.days[date] ??= newDay();
+    day.activities.ContextCompaction = Math.max(count, day.activities.ContextCompaction ?? 0);
   }
   return session;
 }
