@@ -22,9 +22,10 @@ const element = (tag, text, className) => {
 };
 
 function metrics(id, rows) {
-  const nodes = rows.map(([label, value]) => {
+  const nodes = rows.map(([label, value, detail]) => {
     const dl = element('dl', null, 'metric');
     dl.append(element('dt', label), element('dd', String(value)));
+    if (detail) dl.append(element('small', detail, 'metric-detail'));
     return dl;
   });
   byId(id).replaceChildren(...nodes);
@@ -82,7 +83,8 @@ function barChart(id, labels, values, title, { labelEvery = 1 } = {}) {
   values.forEach((value, i) => {
     const x = left + i * step + step * .12;
     const barHeight = value ? Math.max(2, value / max * 168) : 0;
-    const bar = svgNode('rect', { x, y: bottom - barHeight, width: step * .76, height: barHeight, rx: 2, class: 'bar' });
+    const bar = svgNode('rect', { x, y: bottom - barHeight, width: step * .76, height: barHeight, rx: 2,
+      class: 'bar' + (value === max ? ' highlight' : '') });
     bar.append(svgNode('title', {}, labels[i] + ': ' + number(value)));
     svg.append(bar);
     if (i % labelEvery === 0) {
@@ -151,9 +153,11 @@ function render(source) {
   const codex = source !== 'chatgpt';
   const chatgpt = source !== 'codex';
   const year = s.range.since.slice(0, 4) === s.range.until.slice(0, 4) ? s.range.since.slice(0, 4) : '';
-  const sourceName = source === 'both' ? 'Codex & GPT' : source === 'codex' ? 'Codex' : 'ChatGPT';
+  const sourceName = source === 'both' ? 'Codex & ChatGPT' : source === 'codex' ? 'Codex' : 'ChatGPT';
   set('brand-year', year);
-  set('title', year ? 'Your ' + year + ' ' + sourceName + ' Wrapped' : 'Your ' + sourceName + ' Wrapped');
+  set('hero-year', year || 'AI');
+  byId('title').replaceChildren(element('span', year ? 'Your ' + year + ' with ' : 'Your year with '),
+    element('span', sourceName, 'title-highlight'));
   set('range', dateText(s.range.since) + ' - ' + dateText(s.range.until));
   const empty = !s.daysActive && !t.sessions && !t.conversations && !t.agents && !t.internalReviews;
   set('intro-copy', empty ? 'No activity was available for this selection.' :
@@ -185,8 +189,8 @@ function render(source) {
   metrics('glance-grid', glance);
 
   const tokenRows = [];
-  if (codex) tokenRows.push(['Measured Codex tokens', number(t.measuredTokens)]);
-  if (chatgpt) tokenRows.push(['Estimated ChatGPT tokens', number(t.estimatedTokens)]);
+  if (codex) tokenRows.push(['Measured Codex tokens', compact(t.measuredTokens), number(t.measuredTokens) + ' measured tokens']);
+  if (chatgpt) tokenRows.push(['Estimated ChatGPT tokens', compact(t.estimatedTokens), number(t.estimatedTokens) + ' estimated tokens']);
   metrics('tokens-grid', tokenRows);
   const measuredBooks = Math.round(t.measuredTokens / 750000);
   const estimatedBooks = Math.round(t.estimatedTokens / 750000);
@@ -282,13 +286,57 @@ function render(source) {
     ['Skipped conversations', number(c.skippedConversations)]);
   metrics('coverage-grid', coverage);
   set('coverage-copy', s.firstDate ? 'Available activity within this range runs from ' + dateText(s.firstDate) + ' to ' + dateText(s.lastDate) + '.' : 'No activity dates are available for this selection.');
-  document.title = byId('title').textContent;
+  document.title = 'Your ' + (year ? year + ' ' : '') + sourceName + ' Wrapped';
   for (const button of document.querySelectorAll('[data-source]')) button.setAttribute('aria-pressed', String(button.dataset.source === source));
+  refreshStoryNavigation();
+}
+
+let storyNavigation = null;
+function refreshStoryNavigation() {
+  if (storyNavigation) storyNavigation();
+}
+
+function initStoryNavigation() {
+  if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
+  const nav = byId('story-nav');
+  const previous = byId('story-prev');
+  const next = byId('story-next');
+  let pages = [];
+  let index = 0;
+  let queued = false;
+  function update() {
+    queued = false;
+    pages = [...document.querySelectorAll('main .chapter')].filter(page => page.id && !page.closest('[hidden]'));
+    if (!pages.length) return;
+    const target = window.innerHeight * .48;
+    let distance = Infinity;
+    for (let i = 0; i < pages.length; i++) {
+      const rect = pages[i].getBoundingClientRect();
+      const gap = target < rect.top ? rect.top - target : target > rect.bottom ? target - rect.bottom : 0;
+      if (gap < distance) { index = i; distance = gap; }
+    }
+    set('story-position', (index + 1) + ' / ' + pages.length);
+    previous.disabled = index === 0;
+    next.disabled = index === pages.length - 1;
+  }
+  storyNavigation = () => {
+    if (!queued) {
+      queued = true;
+      window.requestAnimationFrame(update);
+    }
+  };
+  previous.addEventListener('click', () => pages[index - 1]?.scrollIntoView({ block: 'start' }));
+  next.addEventListener('click', () => pages[index + 1]?.scrollIntoView({ block: 'start' }));
+  window.addEventListener('scroll', storyNavigation, { passive: true });
+  window.addEventListener('resize', storyNavigation);
+  nav.hidden = false;
+  storyNavigation();
 }
 
 for (const button of document.querySelectorAll('[data-source]')) button.addEventListener('click', () => render(button.dataset.source));
 initThemePicker();
 initShareCard();
+initStoryNavigation();
 const hasCodex = REPORT.totals.sessions || REPORT.totals.agents || REPORT.totals.internalReviews;
 const hasChatGPT = REPORT.totals.conversations;
 render(hasCodex && !hasChatGPT ? 'codex' : hasChatGPT && !hasCodex ? 'chatgpt' : 'both');

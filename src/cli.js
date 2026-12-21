@@ -32,7 +32,7 @@ const HELP = [
   '  -h, --help            show help',
   '  -v, --version         show version',
   '',
-  'Includes a local PNG share card and seven visual themes.',
+  'Includes a local PNG share card and five visual themes.',
   'Independent project, unaffiliated with OpenAI.',
 ].join('\n');
 

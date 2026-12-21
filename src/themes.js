@@ -7,7 +7,7 @@ export const BADGES = readJson('./badges.json');
 
 export function normalizeStyle(value) {
   if (value == null) return null;
-  const aliases = { 'after-hours': 'afterhours', 'obsidian-press': 'obsidianpress', 'botanical-ledger': 'botanical' };
+  const aliases = { 'risograph-zine': 'zine', risograph: 'zine' };
   const style = Object.hasOwn(aliases, value) ? aliases[value] : value;
   if (!Object.hasOwn(THEMES, style)) throw new Error('Unknown style. Choose ' + STYLES.join(', ') + '.');
   return style;
@@ -28,12 +28,13 @@ export function themeCss() {
     const vars = {
       paper: t.paper, panel: t.panel, 'surface-alt': t.surfaceAlt, ink: t.ink, muted: t.muted,
       line: t.line, accent: t.primary, 'accent-ink': t.onPrimary, secondary: t.accent, soft: t.soft,
-      chart: t.primary, 'display-font': '"' + t.display + '", Georgia, serif',
+      chart: t.accent, 'display-font': '"' + t.display + '", system-ui, sans-serif',
+      'sub-font': '"' + (t.sub ?? t.display) + '", system-ui, sans-serif',
       font: '"' + t.body + '", system-ui, sans-serif', 'mono-font': '"' + t.mono + '", monospace',
     };
     const fields = Object.entries(vars).map(([key, value]) => '  --' + key + ': ' + value + ';').join('\n');
-    const root = id === 'archive' ? ':root, ' : '';
+    const root = id === 'precision' ? ':root, ' : '';
     return root + '[data-theme="' + id + '"] {\n  color-scheme: ' + (t.dark ? 'dark' : 'light') + ';\n' + fields +
-      '\n}\n[data-theme-pick="' + id + '"] .swatch { background: linear-gradient(135deg, ' + t.paper + ' 50%, ' + t.primary + ' 50%); }';
+      '\n}\n[data-theme-pick="' + id + '"] .swatch { background: linear-gradient(135deg, ' + t.paper + ' 50%, ' + t.accent + ' 50%); }';
   }).join('\n');
 }
