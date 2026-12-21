@@ -1,0 +1,22 @@
+# Local planning and private inputs
+/codex-brief.md
+/.codex/
+/sessions/
+/archived_sessions/
+/exports/
+/private/
+*.zip
+*.jsonl
+*.zst
+*.sqlite*
+auth.json
+conversations*.json
+archive.json
+.env*
+# Generated reports and local tools
+/wrapped*.html
+/wrapped*.png
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
