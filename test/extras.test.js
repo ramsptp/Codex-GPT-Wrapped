@@ -39,7 +39,7 @@ test('rate limit snapshots count only observable exhausted windows with stable i
 });
 
 test('rollouts, archives, source merge and date filtering deduplicate quota windows', async t => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'wrappedcodex-extras-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'wrappedgpt-extras-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const day1 = new Date(2026, 11, 25, 12).toISOString();
   const day2 = new Date(2026, 11, 29, 12).toISOString();

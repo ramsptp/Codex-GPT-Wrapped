@@ -12,10 +12,10 @@ import { openInBrowser } from './open.js';
 
 const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const HELP = [
-  'wrappedcodex - A local year in review for Codex and ChatGPT',
+  'wrappedgpt - A local year in review for Codex and ChatGPT',
   '',
-  'Usage: wrappedcodex [options]',
-  '       wrappedcodex save [options]',
+  'Usage: wrappedgpt [options]',
+  '       wrappedgpt save [options]',
   '',
   '  --year <yyyy>         calendar year (default: this year)',
   '  --since <date>        first date, YYYY-MM-DD',
@@ -88,7 +88,7 @@ export async function main(args, { stdout = console.log, stderr = console.error,
       },
     });
   } catch {
-    stderr('Unsupported arguments. Run wrappedcodex --help.');
+    stderr('Unsupported arguments. Run wrappedgpt --help.');
     return 1;
   }
   const { values: options, positionals } = parsed;
@@ -96,7 +96,7 @@ export async function main(args, { stdout = console.log, stderr = console.error,
   if (options.version) { stdout(version); return 0; }
   const command = positionals[0] ?? 'show';
   if (positionals.length > 1 || !['show', 'save'].includes(command)) {
-    stderr('Unsupported command. Run wrappedcodex --help.');
+    stderr('Unsupported command. Run wrappedgpt --help.');
     return 1;
   }
   if (command === 'save' && options['no-archive']) {
@@ -116,7 +116,7 @@ export async function main(args, { stdout = console.log, stderr = console.error,
     loadChatGPT(chatgptPath, { words }),
   ]);
   if (command !== 'save' && !chatgptPath) stderr(
-    'To include ChatGPT, request your data export in ChatGPT Settings > Data controls > Export data, then run wrappedcodex --chatgpt <path-to-export>. Your Codex stats are available now.'
+    'To include ChatGPT, request your data export in ChatGPT Settings > Data controls > Export data, then run wrappedgpt --chatgpt <path-to-export>. Your Codex stats are available now.'
   );
   if (chatgptPath && !chatgpt.files) stderr('No ChatGPT conversation export files found at the supplied path.');
   const merged = mergeSources(codex, chatgpt, archive, { words });

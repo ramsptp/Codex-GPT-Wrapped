@@ -2,7 +2,7 @@
 
 Turn your Codex sessions and ChatGPT conversations into a scrollable year in review and a shareable PNG.
 
-[![npm version](https://img.shields.io/npm/v/wrappedcodex.svg)](https://www.npmjs.com/package/wrappedcodex)
+[![npm version](https://img.shields.io/npm/v/wrappedgpt.svg)](https://www.npmjs.com/package/wrappedgpt)
 [![Tests](https://github.com/ramsptp/Codex-GPT-Wrapped/actions/workflows/test.yml/badge.svg)](https://github.com/ramsptp/Codex-GPT-Wrapped/actions/workflows/test.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node.js 22.15 or newer](https://img.shields.io/badge/node-%E2%89%A522.15-43853d)
@@ -10,7 +10,7 @@ Turn your Codex sessions and ChatGPT conversations into a scrollable year in rev
 Run with Node.js 22.15 or newer.
 
 ```sh
-npx wrappedcodex
+npx wrappedgpt
 ```
 
 No global install required. Wrapped has zero runtime dependencies.
@@ -30,9 +30,9 @@ Run the CLI to see a terminal summary and open a standalone HTML report for the 
 To include ChatGPT, request an export from **Settings → Data controls → Export data**. Save the ZIP locally and pass its path directly. An extracted folder or conversations JSON file also works.
 
 ```sh
-npx wrappedcodex --chatgpt "/path/to/export.zip"
-npx wrappedcodex --year 2026 --style terminal
-npx wrappedcodex --since 2026-01-01 --until 2026-03-31 --out quarter.html --no-open
+npx wrappedgpt --chatgpt "/path/to/export.zip"
+npx wrappedgpt --year 2026 --style terminal
+npx wrappedgpt --since 2026-01-01 --until 2026-03-31 --out quarter.html --no-open
 ```
 
 Scroll or use the arrow keys to explore. Switch between **Both**, **Codex** and **ChatGPT** to compare your busiest days, late nights, streaks and favorite models. The theme picker remembers your choice when browser storage is available. Use `--style precision|terminal|blueprint|zine|phosphor` to choose a starting theme.
@@ -50,7 +50,7 @@ The CLI processes history locally. The report embeds its fonts, artwork and scri
 - `--no-archive` skips reading and updating the local Codex archive.
 - `--json` writes aggregate statistics to stdout instead of generating HTML.
 
-Reports default to `~/.wrappedcodex/`. The Codex archive at `~/.wrappedcodex/archive.json` stores daily counts and hashed identifiers so activity can survive local history cleanup. It omits raw conversations and full project paths. Run `npx wrappedcodex save` to update only the archive.
+Reports default to `~/.wrappedgpt/`. The Codex archive at `~/.wrappedgpt/archive.json` stores daily counts and hashed identifiers so activity can survive local history cleanup. It omits raw conversations and full project paths. Run `npx wrappedgpt save` to update only the archive.
 
 ## Reading the numbers
 
@@ -70,7 +70,7 @@ Reports default to `~/.wrappedcodex/`. The Codex archive at `~/.wrappedcodex/arc
 | Output path rejected | Choose a filename ending in `.html` outside your history and export folders. |
 | Node reports missing built-ins | Check `node --version` and upgrade to Node.js 22.15 or newer. |
 
-Run `npx wrappedcodex --help` for all options. To report a bug, use the [issue templates](https://github.com/ramsptp/Codex-GPT-Wrapped/issues/new/choose) and include only fictional or redacted examples.
+Run `npx wrappedgpt --help` for all options. To report a bug, use the [issue templates](https://github.com/ramsptp/Codex-GPT-Wrapped/issues/new/choose) and include only fictional or redacted examples.
 
 ## Contributing
 

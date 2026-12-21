@@ -26,7 +26,7 @@ const fallback = n => record('event_msg', {
 const day = session => Object.values(session.days)[0];
 
 async function fixture(t) {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'wrappedcodex-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'wrappedgpt-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   await fs.mkdir(path.join(dir, 'sessions'), { recursive: true });
   await fs.mkdir(path.join(dir, 'archived_sessions'), { recursive: true });
