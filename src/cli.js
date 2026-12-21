@@ -6,6 +6,8 @@ import { readArchive, writeArchive, defaultArchivePath } from './archive.js';
 import { mergeSources } from './merge.js';
 import { computeStats } from './stats.js';
 import { formatSummary } from './summary.js';
+import { buildReport } from './report.js';
+import { openInBrowser } from './open.js';
 
 const { version } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const HELP = [
@@ -23,10 +25,12 @@ const HELP = [
   '  --no-words            skip word counts',
   '  --no-archive          neither read nor update the Codex archive',
   '  --json                print aggregate statistics as JSON',
+  '  --out <file>          save the HTML report to this file',
+  '  --no-open             save the report without opening a browser',
   '  -h, --help            show help',
   '  -v, --version         show version',
   '',
-  'The HTML report and share card are in development.',
+  'The share card and visual themes are in development.',
   'Independent project, unaffiliated with OpenAI.',
 ].join('\n');
 
@@ -44,6 +48,18 @@ export function resolveRange(options, now = new Date()) {
   if (!validDate(since) || !validDate(until)) return { error: 'Dates must be valid YYYY-MM-DD calendar dates.' };
   if (since > until) return { error: '--since cannot be after --until.' };
   return { since, until };
+}
+
+export function defaultReportPath({ since, until }, archivePath = defaultArchivePath()) {
+  const year = since.slice(0, 4);
+  const wholeYear = since === year + '-01-01' && until === year + '-12-31';
+  const name = wholeYear ? year : since + '_to_' + until;
+  return path.join(path.dirname(archivePath), 'wrapped-' + name + '.html');
+}
+
+function withinDirectory(file, directory) {
+  const relative = path.relative(path.resolve(directory), file);
+  return relative === '' || (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative));
 }
 
 function discoverChatGPT() {
@@ -65,6 +81,7 @@ export async function main(args, { stdout = console.log, stderr = console.error,
         'codex-dir': { type: 'string' }, dir: { type: 'string' }, chatgpt: { type: 'string' },
         'hide-projects': { type: 'boolean' }, 'no-words': { type: 'boolean' },
         json: { type: 'boolean' }, 'no-archive': { type: 'boolean' },
+        out: { type: 'string' }, 'no-open': { type: 'boolean' },
       },
     });
   } catch {
@@ -112,6 +129,31 @@ export async function main(args, { stdout = console.log, stderr = console.error,
     return 0;
   }
   const stats = computeStats(merged, { ...range, hideProjects: !!options['hide-projects'], words });
-  stdout(options.json ? JSON.stringify(stats, null, 2) : formatSummary(stats));
+  if (options.json) {
+    stdout(JSON.stringify(stats, null, 2));
+    return 0;
+  }
+  stdout(formatSummary(stats));
+  const output = path.resolve(options.out ?? defaultReportPath(range, archivePath));
+  const protectedDirs = [...codex.checked];
+  if (chatgptPath) {
+    try {
+      if (fs.statSync(chatgptPath).isDirectory()) protectedDirs.push(chatgptPath);
+    } catch { /* No export was available at this path. */ }
+  }
+  if (path.extname(output).toLowerCase() !== '.html' ||
+      protectedDirs.some(dir => withinDirectory(output, dir))) {
+    stderr('Choose an HTML output path outside the Codex and ChatGPT data folders.');
+    return 1;
+  }
+  try {
+    fs.mkdirSync(path.dirname(output), { recursive: true });
+    fs.writeFileSync(output, buildReport(stats));
+  } catch {
+    stderr('Could not save the HTML report.');
+    return 1;
+  }
+  stdout('Report saved to ' + output);
+  if (!options['no-open']) openInBrowser(output);
   return 0;
 }
